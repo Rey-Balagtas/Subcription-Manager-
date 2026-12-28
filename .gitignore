@@ -5,3 +5,15 @@ dist/
 !.env.example
 .vercel/
 supabase/.temp/
+
+# Personal exports and local credentials
+subly-????-??-??.json
+subly-renewals*.ics
+client_secret*.json
+*-firebase-adminsdk-*.json
+service-account*.json
+*.pem
+*.key
+*.p12
+*.pfx
+*.dump

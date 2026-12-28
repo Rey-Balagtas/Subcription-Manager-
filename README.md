@@ -33,7 +33,7 @@ Subly schedules reminders three days before an active subscription renews.
 
 Each signed-in account has a private tracker in Supabase. Refresh to see edits from another device. A revision check prevents an older copy from overwriting newer changes.
 
-Use **Settings → Download personal backup** to save your subscriptions and currency as JSON. **Restore personal backup replaces your current list and currency.** Download a fresh backup before restoring.
+Use **Settings → Download personal backup** to save your subscriptions and currency as JSON. **Restore personal backup replaces your current list and currency.** Download a fresh backup before restoring. Keep backups and calendar exports private because they contain subscription details.
 
 Moving from the original browser-only version? In the original browser profile, open the local sign-in page and select **Download previous local data**. Sign in and restore that file from Settings.
 
@@ -64,7 +64,7 @@ VITE_SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLISHABLE_KEY
 
 For a new project, apply the SQL files in [supabase/migrations](supabase/migrations/) in filename order before the first sign-in. The schema uses [row-level security](https://supabase.com/docs/guides/database/postgres/row-level-security) to isolate account data.
 
-> **Existing project maintainers** — The initial migration was applied manually through the SQL Editor on Rey-Balagtas's project. Skip that migration there. Reconcile the migration history before enabling automated migrations.
+> **Existing deployment** — The initial migration was applied manually through the SQL Editor. Skip that migration on the original project. Reconcile the migration history before enabling automated migrations.
 
 ### 2. Deploy to Vercel
 
