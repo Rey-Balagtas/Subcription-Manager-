@@ -1,0 +1,5 @@
+{
+  "framework": "vite",
+  "crons": [{ "path": "/api/renewals", "schedule": "0 1 * * *" }],
+  "functions": { "api/renewals.js": { "maxDuration": 60 } }
+}

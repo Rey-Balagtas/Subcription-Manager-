@@ -1,0 +1,85 @@
+import { createServer } from "vite";
+import { chromium } from "playwright";
+import assert from "node:assert/strict";
+const server = await createServer({
+  envDir: false,
+  define: {
+    "import.meta.env.VITE_SUPABASE_URL": JSON.stringify(
+      "https://test.supabase.co",
+    ),
+    "import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY":
+      JSON.stringify("test-public"),
+  },
+  server: { host: "127.0.0.1", port: 0 },
+});
+await server.listen();
+const browser = await chromium.launch({ channel: "chrome" });
+try {
+  const p = await browser.newPage();
+  p.setDefaultTimeout(5000);
+  let row;
+  const user = {
+    id: crypto.randomUUID(),
+    email: "example@example.org",
+    aud: "authenticated",
+  };
+  await p.route("https://test.supabase.co/**", async (route) => {
+    const req = route.request(),
+      url = new URL(req.url());
+    if (url.pathname === "/auth/v1/user") return route.fulfill({ json: user });
+    if (url.pathname === "/auth/v1/logout")
+      return route.fulfill({ status: 204 });
+    if (url.pathname === "/auth/v1/otp") return route.fulfill({ json: {} });
+    if (url.pathname !== "/rest/v1/trackers") return route.abort();
+    if (req.method() === "GET")
+      return route.fulfill({ json: row ? [row] : [] });
+    if (
+      req.method() === "PATCH" &&
+      url.searchParams.get("revision") !== "eq." + row.revision
+    )
+      return route.fulfill({ json: [] });
+    row = req.postDataJSON();
+    return route.fulfill({ json: [{ revision: row.revision }] });
+  });
+  const base = server.resolvedUrls.local[0];
+  await p.goto(base);
+  await p.getByLabel("Email address").fill(user.email);
+  await p.getByText("Email me a sign-in link").click();
+  await p.getByText(/Check your inbox/).waitFor();
+  await p.evaluate(
+    (user) =>
+      localStorage.setItem(
+        "sb-test-auth-token",
+        JSON.stringify({
+          access_token: "test-token",
+          refresh_token: "test-refresh",
+          expires_at: Math.floor(Date.now() / 1000) + 3600,
+          user,
+        }),
+      ),
+    user,
+  );
+  await p.reload();
+  await p.getByText("Add subscription", { exact: true }).click();
+  await p.locator("[name=name]").fill("Private plan");
+  await p.locator("[name=price]").fill("99");
+  await p.locator("form .primary").click();
+  await p.locator(".item").waitFor();
+  assert.equal(row.user_id, user.id);
+  assert.equal(row.email_enabled, true);
+  await p.reload();
+  await p.locator(".item").waitFor();
+  await p.getByLabel("Settings", { exact: true }).click();
+  await p.getByRole("checkbox").uncheck();
+  await p.getByText("Save settings").click();
+  await p.locator("dialog").waitFor({ state: "detached" });
+  assert.equal(row.email_enabled, false);
+  await p.getByLabel("Settings", { exact: true }).click();
+  await p.getByText("Sign out").click();
+  await p.getByLabel("Email address").waitFor();
+  assert.equal(await p.getByText("Private plan").count(), 0);
+  console.log("Account smoke passed with simulated Supabase responses");
+} finally {
+  await browser.close();
+  await server.close();
+}
