@@ -70,9 +70,10 @@ function Login() {
         </div>
         <h1>Track your subscriptions</h1>
         <p>
-          Sign in or create a private account with your email. We’ll send a
-          secure link and remind you three days before renewals. You can turn
-          reminders off in Settings.
+          Sign in or create a private account with an email link. Track expenses
+          and see upcoming renewals across devices.
+          {import.meta.env.MAIL_CONFIGURED &&
+            " We’ll email you three days before renewals unless you turn reminders off in Settings."}
         </p>
         <form onSubmit={submit}>
           <label>

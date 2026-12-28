@@ -679,8 +679,9 @@ function App({ user, initial }) {
                     Email me 3 days before renewals
                   </label>
                   <small>
-                    Checked daily around 9 AM Philippine time, even when Subly
-                    is closed.
+                    {import.meta.env.MAIL_CONFIGURED
+                      ? "Checked daily around 9 AM Philippine time, even when Subly is closed."
+                      : "Email delivery is not configured yet. Your preference will be saved. Use desktop alerts or the calendar download for now."}
                   </small>
                 </>
               )}
