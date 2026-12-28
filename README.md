@@ -9,6 +9,12 @@ A personal subscription tracker for Philippine peso budgets. React 19, Vite 8, S
 3. Run `npm run dev`. Open http://localhost:5173/ and request a sign-in link. Allow that exact redirect URL in Supabase Auth.
 4. For an existing browser-only list, use **Download previous local data** on the local login page in the original browser profile. Restore the JSON from Settings after signing in. Restore replaces the account list.
 
+## Google sign-in
+
+Create a Web application OAuth client in [Google Auth Platform](https://console.cloud.google.com/auth/clients). Use the production origin without a trailing slash as the JavaScript origin and the callback URL shown by Supabase under Authentication → Providers → Google as the authorized redirect URI. If the Google app is in testing, add the intended accounts as test users.
+
+Enable Google in Supabase and save the client ID and secret there. Keep the secret out of the repository and Vite variables. Set the Supabase Site URL to the production site and allow the production URL ending in `/` and `http://localhost:5173/` as redirects. Reload the sign-in page. It checks the public provider settings and shows Google first when enabled. Email remains available if Google is disabled or the settings request fails.
+
 ## Database
 
 The initial SQL in supabase/migrations was applied directly to Rey-Balagtas's Project through SQL Editor. Do not run it again there. For a new Supabase project run all migrations in order before the first login. If adopting Supabase CLI migrations later, reconcile the applied migration with its history before enabling automatic deployments.

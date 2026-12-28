@@ -18,6 +18,7 @@ try {
   const p = await browser.newPage();
   p.setDefaultTimeout(5000);
   let row;
+  let google = false;
   const user = {
     id: crypto.randomUUID(),
     email: "example@example.org",
@@ -26,6 +27,10 @@ try {
   await p.route("https://test.supabase.co/**", async (route) => {
     const req = route.request(),
       url = new URL(req.url());
+    if (url.pathname === "/auth/v1/settings")
+      return route.fulfill({ json: { external: { google } } });
+    if (url.pathname === "/auth/v1/authorize")
+      return route.fulfill({ contentType: "text/html", body: "Google" });
     if (url.pathname === "/auth/v1/user") return route.fulfill({ json: user });
     if (url.pathname === "/auth/v1/logout")
       return route.fulfill({ status: 204 });
@@ -46,19 +51,27 @@ try {
   await p.getByLabel("Email address").fill(user.email);
   await p.getByText("Email me a sign-in link").click();
   await p.getByText(/Check your inbox/).waitFor();
-  await p.evaluate(
-    (user) =>
-      localStorage.setItem(
-        "sb-test-auth-token",
-        JSON.stringify({
-          access_token: "test-token",
-          refresh_token: "test-refresh",
-          expires_at: Math.floor(Date.now() / 1000) + 3600,
-          user,
-        }),
-      ),
-    user,
+  const button = p.getByRole("button", { name: "Continue with Google" });
+  assert.equal(await button.count(), 0);
+  google = true;
+  await p.setViewportSize({ width: 375, height: 812 });
+  await p.reload();
+  await button.waitFor();
+  assert.ok(
+    await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
   );
+  await button.click();
+  await p.waitForURL("https://test.supabase.co/auth/v1/authorize**");
+  const params = new URL(p.url()).searchParams;
+  assert.equal(params.get("provider"), "google");
+  assert.equal(params.get("redirect_to"), base);
+  await p.setViewportSize({ width: 1280, height: 800 });
+  await p.goto(
+    base +
+      "#access_token=test-token&refresh_token=test-refresh&expires_in=3600&token_type=bearer",
+  );
+  await p.getByText("Add subscription", { exact: true }).waitFor();
+  assert.equal(new URL(p.url()).hash, "");
   await p.reload();
   await p.getByText("Add subscription", { exact: true }).click();
   await p.locator("[name=name]").fill("Private plan");

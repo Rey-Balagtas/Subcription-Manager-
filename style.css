@@ -661,6 +661,27 @@ dialog {
 .account footer button {
   width: 100%;
 }
+.account .google {
+  width: 100%;
+  min-height: 46px;
+  margin-top: 24px;
+  border: 1px solid #747775;
+  border-radius: 10px;
+  color: #1f1f1f;
+}
+.alternative {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0;
+  color: var(--muted);
+}
+.alternative::before,
+.alternative::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--line);
+}
 .emailToggle {
   display: flex;
   align-items: center;
