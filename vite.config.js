@@ -6,7 +6,7 @@ export default defineConfig({
     "import.meta.env.MAIL_CONFIGURED": Boolean(
       process.env.CRON_SECRET &&
       process.env.SUPABASE_SECRET_KEY &&
-      process.env.RESEND_API_KEY &&
+      process.env.GMAIL_APP_PASSWORD &&
       process.env.REMINDER_FROM,
     ),
   },

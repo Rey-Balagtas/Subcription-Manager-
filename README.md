@@ -1,6 +1,6 @@
 # Subly
 
-A personal subscription tracker for Philippine peso budgets. React 19, Vite 8, Supabase Auth and Postgres, Vercel Cron, and Resend. Tested on Windows with Node 26 and npm 12.
+A personal subscription tracker for Philippine peso budgets. React 19, Vite 8, Supabase Auth and Postgres, Vercel Cron, and Gmail SMTP. Tested on Windows with Node 26 and npm 12.
 
 ## Run locally
 
@@ -11,16 +11,16 @@ A personal subscription tracker for Philippine peso budgets. React 19, Vite 8, S
 
 ## Database
 
-The initial SQL in supabase/migrations was applied directly to Rey-Balagtas's Project through SQL Editor. Do not run it again there. For a new Supabase project run it once before the first login. If adopting Supabase CLI migrations later, reconcile the applied migration with its history before enabling automatic deployments.
+The initial SQL in supabase/migrations was applied directly to Rey-Balagtas's Project through SQL Editor. Do not run it again there. For a new Supabase project run all migrations in order before the first login. If adopting Supabase CLI migrations later, reconcile the applied migration with its history before enabling automatic deployments.
 
 Each account owns one private tracker row. A revision check prevents stale updates. Refresh to see changes from another device. Sample data stays out of the database. The scheduled job reads only verified, enabled accounts. See [Supabase row security](https://supabase.com/docs/guides/database/postgres/row-level-security).
 
 ## Production
 
-- Deploy this folder to Vercel with the Vite preset. Set the production variables in .env.example. Only the two VITE values are public. Keep the Supabase secret key, Resend API key and a long random CRON_SECRET server-side. Set REMINDER_FROM to an address on the verified sending domain.
-- In Supabase Auth, set the production site URL and allow the exact HTTPS production redirect ending in /. Set up [custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp) for sign-in links to friends. Use a verified sender and keep SMTP credentials in Supabase.
+- Deploy this folder to Vercel with the Vite preset. Set the production variables in .env.example. Only the two VITE values are public. Keep the Supabase secret key, GMAIL_APP_PASSWORD and a long random CRON_SECRET server-side. Set REMINDER_FROM to the dedicated Gmail address. Enable Google 2-Step Verification and create separate [app passwords](https://myaccount.google.com/apppasswords) for Vercel and Supabase. Store the Vercel password as GMAIL_APP_PASSWORD in sensitive production variables.
+- In Supabase Auth, set the production site URL and allow the exact HTTPS production redirect ending in /. Set up [custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp) for sign-in links to friends. Use smtp.gmail.com on port 465, sender name Subly, the dedicated Gmail address as both sender and username, and the second app password. Never use your regular Google password.
 - Redeploy after changing variables. [Vercel Cron](https://vercel.com/docs/cron-jobs/manage-cron-jobs) calls /api/renewals daily at 01:00 UTC (09:00 Philippine time). Each verified account gets one digest for active subscriptions due three calendar days later. Changes after the daily check miss that day's email.
-- Successful sends are logged by account and renewal date. Failed sends return a non-success status. Review Vercel logs and rerun the job the same Philippine day if necessary. Retries use [Resend idempotency keys](https://resend.com/docs/dashboard/emails/idempotency-keys). Email acceptance does not guarantee inbox delivery.
+- A unique account and renewal date reservation prevents concurrent sends. Failed SMTP submissions release their reservations. Failed sends return a non-success status. Review Vercel logs and rerun the job the same Philippine day if necessary. If the function times out during delivery, check Gmail Sent and the reservation before retrying. Email acceptance does not guarantee inbox delivery.
 - Before sharing, verify an actual sign-in link, create a test plan due three days ahead, and run the production cron once with only the intended test account due. Verify the message arrives and rerunning does not repeat it.
 
 ## Tests

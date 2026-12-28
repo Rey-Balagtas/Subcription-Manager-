@@ -28,29 +28,39 @@ test("Manila date and three-day digest across month ends", () => {
   assert.doesNotMatch(result.text, /Paused/);
   assert.equal(digest(a, "2027-02-26"), null);
 });
-test("failed deliveries retry with same idempotency key and only success is recorded", async () => {
-  const log = [],
-    keys = [];
+
+test("failed Gmail submissions release the claim and concurrent runs send only once", async () => {
+  const log = new Set();
+  let calls = 0;
   const db = {
-    rpc: async () => ({ data: log.length ? [] : [a] }),
+    rpc: async () => ({ data: [a] }),
     from: () => ({
       insert: async (row) => {
-        log.push(row);
+        const key = JSON.stringify(row);
+        if (log.has(key)) return { error: { code: "23505" } };
+        log.add(key);
         return {};
       },
+      delete: () => ({
+        match: async (row) => {
+          log.delete(JSON.stringify(row));
+          return {};
+        },
+      }),
     }),
   };
   const run = () =>
     deliver(
       db,
-      async (_, id) => {
-        keys.push(id);
-        if (keys.length === 1) throw Error();
+      async () => {
+        if (++calls === 1) throw Error("SMTP failed");
       },
       "2027-02-25",
     );
   assert.equal((await run()).failed, 1);
-  assert.equal((await run()).sent, 1);
-  assert.equal((await run()).sent, 0);
-  assert.deepEqual(keys, ["subly/user1/2027-02-28", "subly/user1/2027-02-28"]);
+  assert.equal(log.size, 0);
+  const results = await Promise.all([run(), run()]);
+  assert.equal(results[0].sent + results[1].sent, 1);
+  assert.equal(calls, 2);
+  assert.equal(log.size, 1);
 });

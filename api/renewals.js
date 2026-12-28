@@ -1,3 +1,4 @@
+import nodemailer from "nodemailer";
 import { createClient } from "@supabase/supabase-js";
 import { next, addDays, cycles, date, iso } from "../billing.js";
 
@@ -63,11 +64,26 @@ export async function deliver(db, send, today) {
       try {
         const message = digest(account, today);
         if (!message) continue;
-        await send(message, "subly/" + cursor + "/" + due);
-        const result = await db
+
+        // Reserve the account/date before contacting Gmail. The primary key
+        // handles concurrent invocations that read the same pending account.
+        const reservation = { user_id: cursor, due };
+        const { error: claimError } = await db
           .from("renewal_mail")
-          .insert({ user_id: cursor, due });
-        if (result.error && result.error.code !== "23505") throw result.error;
+          .insert(reservation);
+        if (claimError?.code === "23505") continue;
+        if (claimError) throw claimError;
+        try {
+          await send(message);
+        } catch (error) {
+          const { error: releaseError } = await db
+            .from("renewal_mail")
+            .delete()
+            .match(reservation);
+          if (releaseError)
+            console.error("Could not release failed mail reservation");
+          throw error;
+        }
         sent++;
       } catch {
         failed++;
@@ -82,7 +98,7 @@ export default async function handler(req, res) {
     CRON_SECRET,
     VITE_SUPABASE_URL,
     SUPABASE_SECRET_KEY,
-    RESEND_API_KEY,
+    GMAIL_APP_PASSWORD,
     REMINDER_FROM,
   } = process.env;
   if (
@@ -94,7 +110,7 @@ export default async function handler(req, res) {
   if (
     !VITE_SUPABASE_URL ||
     !SUPABASE_SECRET_KEY ||
-    !RESEND_API_KEY ||
+    !GMAIL_APP_PASSWORD ||
     !REMINDER_FROM
   )
     return res
@@ -103,23 +119,25 @@ export default async function handler(req, res) {
   const db = createClient(VITE_SUPABASE_URL, SUPABASE_SECRET_KEY, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
-  async function send(message, id) {
-    for (let attempt = 0; attempt < 3; attempt++) {
-      const response = await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: {
-          Authorization: "Bearer " + RESEND_API_KEY,
-          "Content-Type": "application/json",
-          "Idempotency-Key": id,
-        },
-        body: JSON.stringify({ ...message, from: REMINDER_FROM }),
-        signal: AbortSignal.timeout(8000),
-      });
-      if (response.ok) return;
-      if (response.status !== 429 && response.status < 500) break;
-      await new Promise((resolve) => setTimeout(resolve, 1000 * (attempt + 1)));
-    }
-    throw new Error("Delivery failed");
+
+  const transport = nodemailer.createTransport({
+    host: "smtp.gmail.com",
+    port: 465,
+    secure: true,
+    auth: { user: REMINDER_FROM, pass: GMAIL_APP_PASSWORD.replace(/\s/g, "") },
+    connectionTimeout: 8000,
+    greetingTimeout: 8000,
+    socketTimeout: 12000,
+    disableFileAccess: true,
+    disableUrlAccess: true,
+  });
+  async function send(message) {
+    const result = await transport.sendMail({
+      ...message,
+      from: { name: "Subly", address: REMINDER_FROM },
+    });
+    if (!result.accepted.length)
+      throw new Error("Gmail did not accept the recipient");
   }
   try {
     const outcome = await deliver(db, send, manilaDay(new Date()));

@@ -15,6 +15,9 @@ insert into auth.users values ('${a}','a@example.org',now()),('${b}','b@example.
   await db.exec(
     await readFile("supabase/migrations/202612290001_subly.sql", "utf8"),
   );
+  await db.exec(
+    await readFile("supabase/migrations/202612290002_retry.sql", "utf8"),
+  );
   const query = async (sql) => (await db.query(sql)).rows;
   await db.exec(
     `set role authenticated; set app.uid='${a}'; insert into trackers default values;set app.uid='${b}'; insert into trackers default values;`,
@@ -42,4 +45,6 @@ insert into auth.users values ('${a}','a@example.org',now()),('${b}','b@example.
     `insert into renewal_mail(user_id,due) values ('${a}','2027-01-01')`,
   );
   assert.deepEqual(await query(rpc), []);
+  await db.exec("delete from renewal_mail");
+  assert.deepEqual(await query(rpc), [{ email: "a@example.org" }]);
 });

@@ -22,6 +22,7 @@
     "@fontsource-variable/inter": "^6.0.1",
     "@supabase/supabase-js": "^2.121.0",
     "lucide-react": "^1.96.0",
+    "nodemailer": "^11.4.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "simple-icons": "^13.21.0",
