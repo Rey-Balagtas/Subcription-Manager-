@@ -1,34 +1,109 @@
 # Subly
 
-A personal subscription tracker for Philippine peso budgets. React 19, Vite 8, Supabase Auth and Postgres, Vercel Cron, and Gmail SMTP. Tested on Windows with Node 26 and npm 12.
+[Open Subly](https://subcription-manager-orpin.vercel.app/) · [Run locally](#run-locally) · [Deploy your own copy](#deploy-your-own-copy)
+
+Subly tracks recurring expenses on your phone or desktop. See what renews next, how much your subscriptions cost per month, and which categories take up the most of your budget.
+
+## Start tracking
+
+1. Open [Subly](https://subcription-manager-orpin.vercel.app/) and choose **Continue with Google** or request an email sign-in link. Open the link on the device you want to use.
+2. Choose **My data** for your own subscriptions or **Sample data** to explore the app. Sample subscriptions stay separate from your saved list.
+3. Select **Add subscription** and enter the price, billing cycle, and renewal date. Subly supports weekly, monthly, quarterly, and yearly billing.
+4. Open **Settings** to choose your currency, set up reminders, or download a backup.
+
+| View | What you can do |
+| --- | --- |
+| **Overview** | Check upcoming renewals, search and filter plans, and see monthly and annual spending estimates. |
+| **Calendar** | See which subscriptions renew on each day of the month. |
+| **Insights** | Compare monthly spending across categories. |
+
+**How totals work.** A ₱1,200 yearly plan adds ₱100 to the monthly estimate. Weekly plans use 52 payments per year. Paused plans contribute nothing. The default currency is Philippine pesos (PHP). Changing the currency relabels existing prices without converting them.
+
+## Renewal reminders
+
+Subly schedules reminders three days before an active subscription renews.
+
+| Option | How it works |
+| --- | --- |
+| Desktop alerts | Enable notifications in Settings and keep Subly open. Missed alerts can appear when you return through renewal day. |
+| Calendar download | Import the `.ics` file into a calendar that supports reminders. It covers the next 365 days. Replace the imported calendar after changing plans. |
+| Email digest | When delivery is configured, verified accounts with email reminders enabled receive one email listing all plans due three days later. Check Settings for delivery availability. |
+
+## Your data
+
+Each signed-in account has a private tracker in Supabase. Refresh to see edits from another device. A revision check prevents an older copy from overwriting newer changes.
+
+Use **Settings → Download personal backup** to save your subscriptions and currency as JSON. **Restore personal backup replaces your current list and currency.** Download a fresh backup before restoring.
+
+Moving from the original browser-only version? In the original browser profile, open the local sign-in page and select **Download previous local data**. Sign in and restore that file from Settings.
 
 ## Run locally
 
-1. Run `npm ci`. Use `npm.cmd` if PowerShell blocks npm scripts.
-2. Put the Supabase URL and publishable key in `.env.local` using the two VITE variables in .env.example. Without both values, development can run in the original local-only mode when both are absent. Production requires both.
-3. Run `npm run dev`. Open http://localhost:5173/ and request a sign-in link. Allow that exact redirect URL in Supabase Auth.
-4. For an existing browser-only list, use **Download previous local data** on the local login page in the original browser profile. Restore the JSON from Settings after signing in. Restore replaces the account list.
+Subly uses React 19, Vite 8, Supabase Auth, and PostgreSQL. Development and tests have been run on Windows with Node.js 26 and npm 12.
 
-## Google sign-in
+```sh
+git clone https://github.com/Rey-Balagtas/Subcription-Manager-.git
+cd Subcription-Manager-
+npm ci
+npm run dev
+```
 
-Create a Web application OAuth client in [Google Auth Platform](https://console.cloud.google.com/auth/clients). Use the production origin without a trailing slash as the JavaScript origin and the callback URL shown by Supabase under Authentication → Providers → Google as the authorized redirect URI. If the Google app is in testing, add the intended accounts as test users.
+Open [localhost:5173](http://localhost:5173/). In PowerShell, use `npm.cmd` if script execution is blocked.
 
-Enable Google in Supabase and save the client ID and secret there. Keep the secret out of the repository and Vite variables. Set the Supabase Site URL to the production site and allow the production URL ending in `/` and `http://localhost:5173/` as redirects. Reload the sign-in page. It checks the public provider settings and shows Google first when enabled. Email remains available if Google is disabled or the settings request fails.
+- **Browser-only development** works when both Supabase variables are absent. Data stays in that browser profile.
+- **Account development** requires a configured Supabase project. Set the two values below in `.env.local`, allow `http://localhost:5173/` in Supabase Auth, and restart Vite.
 
-## Database
+```dotenv
+VITE_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
+VITE_SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLISHABLE_KEY
+```
 
-The initial SQL in supabase/migrations was applied directly to Rey-Balagtas's Project through SQL Editor. Do not run it again there. For a new Supabase project run all migrations in order before the first login. If adopting Supabase CLI migrations later, reconcile the applied migration with its history before enabling automatic deployments.
+## Deploy your own copy
 
-Each account owns one private tracker row. A revision check prevents stale updates. Refresh to see changes from another device. Sample data stays out of the database. The scheduled job reads only verified, enabled accounts. See [Supabase row security](https://supabase.com/docs/guides/database/postgres/row-level-security).
+### 1. Prepare Supabase
 
-## Production
+For a new project, apply the SQL files in [supabase/migrations](supabase/migrations/) in filename order before the first sign-in. The schema uses [row-level security](https://supabase.com/docs/guides/database/postgres/row-level-security) to isolate account data.
 
-- Deploy this folder to Vercel with the Vite preset. Set the production variables in .env.example. Only the two VITE values are public. Keep the Supabase secret key, GMAIL_APP_PASSWORD and a long random CRON_SECRET server-side. Set REMINDER_FROM to the dedicated Gmail address. Enable Google 2-Step Verification and create separate [app passwords](https://myaccount.google.com/apppasswords) for Vercel and Supabase. Store the Vercel password as GMAIL_APP_PASSWORD in sensitive production variables.
-- In Supabase Auth, set the production site URL and allow the exact HTTPS production redirect ending in /. Set up [custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp) for sign-in links to friends. Use smtp.gmail.com on port 465, sender name Subly, the dedicated Gmail address as both sender and username, and the second app password. Never use your regular Google password.
-- Redeploy after changing variables. [Vercel Cron](https://vercel.com/docs/cron-jobs/manage-cron-jobs) calls /api/renewals daily at 01:00 UTC (09:00 Philippine time). Each verified account gets one digest for active subscriptions due three calendar days later. Changes after the daily check miss that day's email.
-- A unique account and renewal date reservation prevents concurrent sends. Failed SMTP submissions release their reservations. Failed sends return a non-success status. Review Vercel logs and rerun the job the same Philippine day if necessary. If the function times out during delivery, check Gmail Sent and the reservation before retrying. Email acceptance does not guarantee inbox delivery.
-- Before sharing, verify an actual sign-in link, create a test plan due three days ahead, and run the production cron once with only the intended test account due. Verify the message arrives and rerunning does not repeat it.
+> **Existing project maintainers** — The initial migration was applied manually through the SQL Editor on Rey-Balagtas's project. Skip that migration there. Reconcile the migration history before enabling automated migrations.
 
-## Tests
+### 2. Deploy to Vercel
 
-Run `npm test`, `npm run smoke`, and `npm run build`. Tests use an isolated PostgreSQL instance and simulated mail delivery. Browser checks require Chrome and use temporary profiles with a local Vite server and simulated Supabase responses. No production users or email sends are needed.
+Import the repository using the Vite preset. Set both `VITE_` variables from [.env.example](.env.example) in production and deploy. In Supabase Auth → URL Configuration, set the Site URL to your deployed HTTPS URL and allow that exact URL ending in `/` as a redirect.
+
+### 3. Configure sign-in
+
+For **Google**, create a Web application client in [Google Auth Platform](https://console.cloud.google.com/auth/clients). These two URLs serve different purposes.
+
+| Google OAuth field | Value |
+| --- | --- |
+| Authorized JavaScript origin | Your app origin, such as `https://your-app.vercel.app` |
+| Authorized redirect URI | The callback shown in Supabase Auth → Providers → Google, typically `https://YOUR_PROJECT_REF.supabase.co/auth/v1/callback` |
+
+Enable Google in Supabase and save the client ID and secret there. Keep the secret out of Git and Vite variables. If the Google app is in testing, add the intended test users. Reload Subly to see **Continue with Google**.
+
+For **email links**, enable email sign-in in Supabase. Configure [custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp) for delivery beyond the built-in provider's limits. If using Gmail, use `smtp.gmail.com` on port 465, sender name Subly, and the dedicated Gmail address as both sender and username. Use a separate app password for Supabase.
+
+### 4. Enable renewal emails (optional)
+
+Sign-in emails and renewal digests use separate delivery settings. Enable Google 2-Step Verification for the sending account and create a dedicated [Gmail app password](https://myaccount.google.com/apppasswords). Add these server-side variables to Vercel and redeploy.
+
+| Variable | Purpose |
+| --- | --- |
+| `SUPABASE_SECRET_KEY` | Server access to eligible accounts and delivery records |
+| `CRON_SECRET` | Long random value for authenticating scheduled requests |
+| `REMINDER_FROM` | Dedicated Gmail address used to send digests |
+| `GMAIL_APP_PASSWORD` | Gmail app password for Vercel |
+
+[vercel.json](vercel.json) schedules [the renewal job](api/renewals.js) daily at **9 AM Philippine time (01:00 UTC)**. Changes made after the check miss that day's digest.
+
+To verify delivery, use a test environment with one verified account and an active plan due in three days. Run the job, confirm receipt, and run it again to check that no duplicate arrives. The job reserves each account and renewal date before sending and releases the reservation if SMTP submission fails. After a timeout, check Gmail Sent and the reservation before retrying on the same Philippine calendar day.
+
+## Development checks
+
+| Command | What it checks |
+| --- | --- |
+| `npm test` | Billing dates, reminders, database behavior, and simulated mail delivery |
+| `npm run smoke` | Desktop and mobile layouts, sign-in redirects, and account workflows in Chrome with simulated Supabase responses |
+| `npm run build` | Production build in `dist/` |
+
+The browser checks require Chrome. The automated tests use temporary browser profiles and an isolated PostgreSQL instance. They do not send real email.
