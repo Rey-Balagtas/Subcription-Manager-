@@ -24,7 +24,7 @@ function SpendingChart({ groups, total, money, yearly }) {
       const start = angle;
       angle += (amount / total) * 360;
       const gap = groups.length > 1 ? Math.min(1.2, (angle - start) / 4) : 0;
-      return `${colors[category]} ${start}deg ${angle - gap}deg, white ${angle - gap}deg ${angle}deg`;
+      return `${colors[category]} ${start}deg ${angle - gap}deg, var(--surface) ${angle - gap}deg ${angle}deg`;
     });
   return (
     <div

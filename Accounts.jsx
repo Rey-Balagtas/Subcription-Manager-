@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowRight, Mail, MailCheck } from "lucide-react";
 import { createClient } from "@supabase/supabase-js";
 import { iso, sample } from "./billing.js";
 import Landscape from "./Landscape";
-import { Brand, formatMoney, RenewalRow } from "./ui";
+import { Brand, formatMoney, RenewalRow, ThemeToggle } from "./ui";
 
 const url = import.meta.env.VITE_SUPABASE_URL;
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
@@ -130,7 +130,10 @@ function Login() {
   return (
     <main className="sign-in">
       <section className="login">
-        <Brand />
+        <div className="row login-brand">
+          <Brand />
+          <ThemeToggle />
+        </div>
         {sent ? (
           <div className="sent" role="status">
             <MailCheck />

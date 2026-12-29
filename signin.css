@@ -11,7 +11,7 @@
   min-height: 100dvh;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  background: white;
+  background: var(--surface);
   padding: 20px;
 }
 .login {
@@ -19,7 +19,7 @@
   margin: auto;
   padding: 48px 0;
 }
-.login .brand {
+.login-brand {
   margin-bottom: 48px;
 }
 .login h1 {
@@ -41,11 +41,11 @@
   font-weight: 600;
 }
 .login .google {
-  border: 1px solid #ced5e3;
+  border: 1px solid var(--controlLine);
   margin-top: 30px;
 }
 .google:hover {
-  background: #f8faff;
+  background: var(--hover);
 }
 .google svg {
   width: 21px;
@@ -120,8 +120,8 @@
   position: absolute;
   width: min(446px, 85%);
   padding: 20px 24px 10px;
-  background: #ffffffed;
-  border: 1px solid #ffffffde;
+  background: var(--preview);
+  border: 1px solid var(--line);
   box-shadow:
     0 18px 48px #152d751f,
     0 3px 8px #152d750f;
@@ -139,7 +139,7 @@
   color: var(--muted);
 }
 .preview .renew + .renew {
-  border-color: #dfe5f0;
+  border-color: var(--line);
 }
 .preview .when svg {
   display: none;
@@ -191,7 +191,7 @@
     margin: 0 auto;
     padding: 32px 0 44px;
   }
-  .login .brand {
+  .login-brand {
     margin-bottom: 25px;
   }
   .login h1 {
@@ -225,7 +225,7 @@
   .login {
     padding-block: 19px;
   }
-  .login .brand {
+  .login-brand {
     margin-bottom: 14px;
   }
 }

@@ -26,8 +26,22 @@ try {
         }
       };
     });
+    await p.emulateMedia({ colorScheme: "dark" });
     await p.goto(server.resolvedUrls.local[0]);
     await p.waitForSelector(".item");
+    const theme = () => p.locator("html").getAttribute("data-theme");
+    assert.equal(await theme(), "dark");
+    await click("Dark mode");
+    assert.equal(await theme(), "light");
+    await p.reload();
+    await p.waitForSelector(".item");
+    assert.equal(await theme(), "light");
+    await click("Dark mode");
+    await p.emulateMedia({ colorScheme: "light" });
+    await p.reload();
+    await p.waitForSelector(".item");
+    assert.equal(await theme(), "dark");
+    if (width === 1360) await click("Dark mode");
     const subscriptions = p.locator(".item");
     const search = p.getByRole("searchbox");
     await p.keyboard.press("/");

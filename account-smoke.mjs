@@ -50,6 +50,9 @@ try {
   });
   const base = server.resolvedUrls.local[0];
   await p.goto(base);
+  await p.emulateMedia({ colorScheme: "light" });
+  await p.getByRole("button", { name: "Dark mode" }).click();
+  assert.equal(await p.locator("html").getAttribute("data-theme"), "dark");
   await p.getByLabel("Email address").fill(user.email);
   await p.getByText("Email me a sign-in link").click();
   await p.getByText(/Check your inbox/).waitFor();
@@ -75,6 +78,7 @@ try {
       "#access_token=test-token&refresh_token=test-refresh&expires_in=3600&token_type=bearer",
   );
   await p.getByText("Add subscription", { exact: true }).waitFor();
+  assert.equal(await p.locator("html").getAttribute("data-theme"), "dark");
   assert.equal(new URL(p.url()).hash, "");
   await p.reload();
   await p.getByText("Add subscription", { exact: true }).click();

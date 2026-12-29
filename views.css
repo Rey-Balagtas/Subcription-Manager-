@@ -1,7 +1,7 @@
 /* Renewal notices */
 .reminders {
-  background: #e6edff;
-  color: #2648aa;
+  background: var(--tint);
+  color: var(--blue);
   border-radius: 12px;
   margin-bottom: var(--gap);
 }
@@ -22,7 +22,7 @@
   font-size: 13px;
 }
 .reminders details button {
-  border-top: 1px solid #d6e0f7;
+  border-top: 1px solid var(--line);
   padding-left: 49px;
 }
 details[open] > summary svg:last-child {
@@ -61,7 +61,7 @@ details[open] > summary svg:last-child {
   overflow: hidden;
 }
 .weekday {
-  background: #f6f8fd;
+  background: var(--soft);
   color: var(--muted);
   font-size: 13px;
   font-weight: 550;
@@ -70,7 +70,7 @@ details[open] > summary svg:last-child {
 }
 .day {
   min-height: 91px;
-  background: white;
+  background: var(--surface);
   text-align: center;
   padding: 11px 0 8px;
   color: var(--body);
@@ -85,13 +85,13 @@ details[open] > summary svg:last-child {
 }
 .day time[aria-current] {
   color: white;
-  background: var(--blue);
+  background: var(--action);
 }
 .day.past {
-  color: #8290a8;
+  color: var(--inactive);
 }
 .outside {
-  background: #fafbfe;
+  background: var(--soft);
 }
 .has-bills {
   flex-direction: column;
@@ -128,7 +128,7 @@ details[open] > summary svg:last-child {
 }
 .day-services .logo + .logo {
   margin-left: -5px;
-  box-shadow: 0 0 0 2px white;
+  box-shadow: 0 0 0 2px var(--surface);
   z-index: 1;
 }
 .day-services > span:not(.logo) {
@@ -192,7 +192,7 @@ details[open] > summary svg:last-child {
   width: 78%;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: white;
+  background: var(--surface);
   display: grid;
   align-content: center;
   justify-items: center;
@@ -227,7 +227,7 @@ details[open] > summary svg:last-child {
 }
 .category-group summary:hover,
 .category-group button:hover {
-  background: #f8faff;
+  background: var(--hover);
   color: var(--blue);
 }
 .category-group svg {

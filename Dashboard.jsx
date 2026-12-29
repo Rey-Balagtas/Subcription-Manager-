@@ -22,7 +22,7 @@ import {
   SettingsDialog,
   SubscriptionEditor,
 } from "./Dialogs";
-import { Brand, formatMoney } from "./ui";
+import { Brand, formatMoney, ThemeToggle } from "./ui";
 import { iso, next, monthly, sample } from "./billing";
 import "./views.css";
 
@@ -94,6 +94,7 @@ function Header({ page, navigate, demo, show }) {
             )}
             <ChevronDown />
           </button>
+          <ThemeToggle />
           <button
             className="icon-button"
             aria-label="Settings"

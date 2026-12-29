@@ -10,7 +10,7 @@ dialog {
   max-height: min(94dvh, 100% - 24px);
   padding: 0;
   color: inherit;
-  background: white;
+  background: var(--surface);
   border: 0;
   box-shadow: 0 20px 80px #17274c40;
   overscroll-behavior: contain;
@@ -37,7 +37,7 @@ dialog footer {
   position: sticky;
   padding: 16px var(--pad);
   margin-inline: calc(-1 * var(--pad));
-  background: white;
+  background: var(--surface);
   z-index: 1;
 }
 .dialog-heading {
@@ -73,8 +73,8 @@ dialog form label {
 }
 form input:not([type="checkbox"], [type="file"]),
 form select {
-  border: 1px solid #d5dcea;
-  background: white;
+  border: 1px solid var(--controlLine);
+  background: var(--field);
   border-radius: var(--control);
   padding: 0 12px;
   height: 43px;
@@ -88,7 +88,7 @@ form select {
   cursor: pointer;
 }
 input::placeholder {
-  color: #6e7b93;
+  color: var(--muted);
 }
 form input:not([type="checkbox"], [type="file"]):focus,
 form select:focus {
@@ -138,7 +138,7 @@ form .service-input .logo + input {
   align-items: center;
   background: var(--tint);
   border-radius: 11px;
-  color: #384e91;
+  color: var(--body);
   font-size: 13px;
   padding: 12px 14px;
 }
@@ -149,7 +149,7 @@ form .service-input .logo + input {
   min-height: 0;
 }
 .estimate {
-  background: #f4f7fc;
+  background: var(--soft);
   padding-block: 13px;
   margin-top: 18px;
   font-size: 12px;
@@ -169,7 +169,7 @@ form .service-input .logo + input {
   margin-top: 2px;
 }
 .estimate span + span {
-  border-left: 1px solid #dbe2ef;
+  border-left: 1px solid var(--line);
   padding-left: 16px;
 }
 .push-left {
@@ -186,11 +186,11 @@ form .service-input .logo + input {
   height: 17px;
 }
 button.danger:not(:disabled):hover {
-  color: #971530;
-  background: #fff5f6;
+  color: var(--red);
+  background: color-mix(in srgb, var(--red) 9%, var(--surface));
 }
 .destructive {
-  background: var(--red);
+  background: #b72943;
 }
 button.destructive:not(:disabled):hover {
   color: white;
@@ -218,13 +218,13 @@ button.destructive:not(:disabled):hover {
   margin-top: 9px;
 }
 .choice:hover {
-  background: #f6f8ff;
+  background: var(--hover);
 }
 .choice.selected {
   opacity: 1;
   color: var(--blue);
   background: var(--tint);
-  border-color: #bccbff;
+  border-color: var(--blue);
 }
 .choice > span {
   margin-right: auto;

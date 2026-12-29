@@ -1,5 +1,5 @@
-import React, { useLayoutEffect, useRef } from "react";
-import { X, CalendarDays, Clock3 } from "lucide-react";
+import React, { useLayoutEffect, useRef, useState, useEffect } from "react";
+import { X, CalendarDays, Clock3, Moon, Sun } from "lucide-react";
 import {
   siSpotify,
   siNetflix,
@@ -22,6 +22,59 @@ import {
   siGoogle,
 } from "simple-icons";
 import { date, days } from "./billing";
+
+export function ThemeToggle() {
+  const root = document.documentElement;
+  const [dark, setDark] = useState(root.dataset.theme === "dark");
+  function apply(value) {
+    root.dataset.theme = value;
+    setDark(value === "dark");
+  }
+  useEffect(() => {
+    const system = matchMedia("(prefers-color-scheme: dark)");
+    function sync() {
+      let preference;
+      try {
+        preference = localStorage.getItem("subly.theme");
+      } catch {
+        return;
+      }
+      apply(
+        preference === "dark" || preference === "light"
+          ? preference
+          : system.matches
+            ? "dark"
+            : "light",
+      );
+    }
+    system.addEventListener("change", sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      system.removeEventListener("change", sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
+  return (
+    <button
+      type="button"
+      className="icon-button"
+      aria-label="Dark mode"
+      aria-pressed={dark}
+      title={dark ? "Switch to light mode" : "Switch to dark mode"}
+      onClick={() => {
+        const next = dark ? "light" : "dark";
+        apply(next);
+        try {
+          localStorage.setItem("subly.theme", next);
+        } catch {
+          // The theme still works for this page when storage is unavailable.
+        }
+      }}
+    >
+      {dark ? <Sun /> : <Moon />}
+    </button>
+  );
+}
 
 export function Brand() {
   return (
