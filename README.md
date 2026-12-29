@@ -7,15 +7,17 @@ Subly tracks recurring expenses on your phone or desktop. See what renews next, 
 ## Start tracking
 
 1. Open [Subly](https://subcription-manager-orpin.vercel.app/) and choose **Continue with Google** or request an email sign-in link. Open the link on the device you want to use.
-2. Choose **My data** for your own subscriptions or **Sample data** to explore the app. Sample subscriptions stay separate from your saved list.
-3. Select **Add subscription** and enter the price, billing cycle, and renewal date. Subly supports weekly, monthly, quarterly, and yearly billing.
+2. Use **My data** for your subscriptions or choose **Sample data** to explore. Adding a subscription while viewing samples saves it to **My data**. Editing a sample leaves your own list untouched.
+3. Select **Add subscription** or pick a service from the starter list. Enter the price, billing cycle, and a past or upcoming billing date. Check the next renewal and monthly estimate before saving.
 4. Open **Settings** to choose your currency, set up reminders, or download a backup.
 
 | View | What you can do |
 | --- | --- |
-| **Overview** | Check upcoming renewals, search and filter plans, and see monthly and annual spending estimates. |
-| **Calendar** | See which subscriptions renew on each day of the month. |
-| **Insights** | Compare monthly spending across categories. |
+| **Overview** | Switch between monthly and yearly spending. Press `/` to search by service or plan and use the status buttons to see active or paused subscriptions. |
+| **Calendar** | Select a day with renewals to see its payments and total. Choose **Show all** for the month. The current month shows payments from today onward. |
+| **Insights** | Compare monthly or yearly costs and expand a category to see what each subscription contributes. |
+
+Select a subscription to edit it. The three-dot menu also lets you pause or resume tracking and delete an entry. Pausing or deleting in Subly won’t change your plan with the service provider.
 
 **How totals work.** A ₱1,200 yearly plan adds ₱100 to the monthly estimate. Weekly plans use 52 payments per year. Paused plans contribute nothing. The default currency is Philippine pesos (PHP). Changing the currency relabels existing prices without converting them.
 

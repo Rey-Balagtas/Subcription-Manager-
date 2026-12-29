@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { Bell } from "lucide-react";
+import { Bell, CalendarDays, ChevronDown, ChevronRight } from "lucide-react";
+import { fullDate } from "./ui";
 import { calendar, notify, reminders, timing } from "./reminders";
 import { iso } from "./billing";
 
@@ -45,6 +46,16 @@ export function RenewalNotice({ data, today, open, account }) {
     };
   }, [data, today, account]);
   const due = data.demo ? [] : reminders(data.items, today);
+  const entries = due.map((s) => (
+    <button key={s.tag} onClick={() => open(s)}>
+      {due.length === 1 && <Bell />}
+      <span>
+        <b>{s.name}</b> renews {timing(s.remaining)}
+        <time dateTime={s.due}>{fullDate(s.due)}</time>
+      </span>
+      <ChevronRight />
+    </button>
+  ));
   return (
     <>
       {failed && (
@@ -54,15 +65,19 @@ export function RenewalNotice({ data, today, open, account }) {
         </p>
       )}
       {due.length > 0 && (
-        <aside className="reminders">
-          <Bell />
-          <div>
-            {due.map((s) => (
-              <button key={s.tag} onClick={() => open(s)}>
-                {s.name} renews {timing(s.remaining)} · {s.due}
-              </button>
-            ))}
-          </div>
+        <aside className="reminders" aria-label="Renewal reminders">
+          {due.length === 1 ? (
+            entries
+          ) : (
+            <details>
+              <summary>
+                <Bell />
+                {due.length} renewals due within 3 days
+                <ChevronDown />
+              </summary>
+              {entries}
+            </details>
+          )}
         </aside>
       )}
     </>
@@ -103,34 +118,38 @@ export function ReminderSettings({ items, today, account }) {
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
   return (
-    <div className="reminderSettings">
-      <h3>Renewal reminders</h3>
-      <p>
-        Get notified 3 days before each active personal subscription renews.
-        Keep Subly open for desktop alerts. Missed alerts appear when you
-        return, through renewal day.
-      </p>
+    <div className="reminder-settings">
       {access === "denied" ? (
-        <p>Allow notifications in your browser’s site settings and reload.</p>
+        <p className="hint">
+          Allow notifications in your browser’s site settings and reload.
+        </p>
       ) : access === "unsupported" ? (
-        <p>Desktop notifications are unavailable in this browser.</p>
+        <p className="hint">
+          Desktop notifications are unavailable in this browser.
+        </p>
       ) : (
-        <button type="button" className="outline" onClick={toggle}>
-          <Bell />
-          {enabled ? "Turn off desktop alerts" : "Enable desktop alerts"}
-        </button>
+        <>
+          <button type="button" className="outline" onClick={toggle}>
+            <Bell />
+            {enabled ? "Turn off desktop alerts" : "Enable desktop alerts"}
+          </button>
+          <p className="hint">
+            Keep Subly open for alerts 3 days before personal renewals. Missed
+            alerts appear when you return, through renewal day.
+          </p>
+        </>
       )}
       {message && <p role="status">{message}</p>}
       {items.some((s) => !s.paused) && (
         <>
-          <p>
-            For alerts while Subly is closed, import the next 365 days of
-            renewals into a calendar that supports reminders. Replace the
-            calendar after changes.
-          </p>
           <button type="button" className="outline" onClick={download}>
+            <CalendarDays />
             Download calendar (.ics)
           </button>
+          <p className="hint">
+            Import the next 365 days of renewals into your calendar for
+            reminders while Subly is closed. Replace the calendar after changes.
+          </p>
         </>
       )}
     </div>

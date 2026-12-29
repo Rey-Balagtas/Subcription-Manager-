@@ -1,7 +1,10 @@
 import { backup } from "./backup.js";
 import React, { useEffect, useState } from "react";
+import { ArrowLeft, ArrowRight, Mail, MailCheck } from "lucide-react";
 import { createClient } from "@supabase/supabase-js";
 import { iso, sample } from "./billing.js";
+import Landscape from "./Landscape";
+import { Brand, formatMoney, RenewalRow } from "./ui";
 
 const url = import.meta.env.VITE_SUPABASE_URL;
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
@@ -27,6 +30,37 @@ export async function logout() {
   if (error)
     window.alert("Sign out failed. Check your connection and try again.");
 }
+function SignInArt() {
+  const today = iso(new Date());
+  const examples = sample(today).slice(0, 3);
+  const money = formatMoney("PHP");
+  return (
+    <div className="sign-in-art" aria-hidden="true">
+      <Landscape tall />
+      <div className="preview">
+        <div className="row">
+          <h2>Upcoming renewals</h2>
+          <span>Sample data</span>
+        </div>
+        {examples.map((item) => (
+          <RenewalRow
+            key={item.id}
+            item={{ ...item, due: item.start }}
+            today={today}
+            money={money}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+function hasLocalData() {
+  try {
+    return Boolean(JSON.parse(localStorage.getItem("subly.v1"))?.items?.length);
+  } catch {
+    return false;
+  }
+}
 function Login() {
   function localBackup() {
     try {
@@ -38,7 +72,8 @@ function Login() {
     }
   }
   const [status, set] = useState(""),
-    [busy, wait] = useState(false),
+    [sent, setSent] = useState(""),
+    [busy, wait] = useState(""),
     [google, setGoogle] = useState(false);
   useEffect(() => {
     const controller = new AbortController();
@@ -54,7 +89,7 @@ function Login() {
   }, []);
   async function signInWithGoogle() {
     set("");
-    wait(true);
+    wait("google");
     try {
       const { error } = await client.auth.signInWithOAuth({
         provider: "google",
@@ -64,105 +99,128 @@ function Login() {
     } catch {
       set("Could not open Google. Try again or use an email link.");
     } finally {
-      wait(false);
+      wait("");
     }
   }
   async function submit(e) {
     e.preventDefault();
     const email = e.currentTarget.email.value.trim();
-    wait(true);
+    set("");
+    wait("email");
     try {
       const { error } = await client.auth.signInWithOtp({
         email,
         options: { emailRedirectTo: location.origin + "/" },
       });
-      set(
-        error?.code === "over_email_send_rate_limit"
-          ? google
-            ? "Email limit reached. Continue with Google or try email again later."
-            : "Email limit reached. Check your inbox for an existing link or try again later."
-          : error
-            ? error.message
-            : "Check your inbox for a sign-in link. Open it on this device.",
-      );
+      if (!error) setSent(email);
+      else
+        set(
+          error.code === "over_email_send_rate_limit"
+            ? google
+              ? "Email limit reached. Continue with Google or try email again later."
+              : "Email limit reached. Check your inbox for an existing link or try again later."
+            : error.message,
+        );
     } catch {
       set("Could not send a link. Check your connection and try again.");
     } finally {
-      wait(false);
+      wait("");
     }
   }
   return (
-    <main className="account">
-      <section>
-        <div className="bar">
-          <strong>
-            <i />
-            Subly
-          </strong>
-        </div>
-        <h1>Track your subscriptions</h1>
-        <p>
-          Sign in to see your expenses and upcoming renewals across devices.
-          {import.meta.env.MAIL_CONFIGURED &&
-            " We’ll email you three days before renewals unless you turn reminders off in Settings."}
-        </p>
-        {google && (
-          <>
-            <button
-              className="google"
-              disabled={busy}
-              onClick={signInWithGoogle}
-            >
-              <svg viewBox="0 0 48 48" aria-hidden="true">
-                <path
-                  fill="#4285F4"
-                  d="M45.1 24.5c0-1.6-.14-3.1-.41-4.5H24v8.51h11.83a10.1 10.1 0 0 1-4.39 6.64v5.52h7.11c4.16-3.83 6.55-9.47 6.55-16.17Z"
-                />
-                <path
-                  fill="#34A853"
-                  d="M24 46c5.94 0 10.92-1.97 14.56-5.33l-7.11-5.52c-1.97 1.32-4.49 2.1-7.45 2.1-5.73 0-10.58-3.87-12.31-9.07H4.34v5.7A22 22 0 0 0 24 46Z"
-                />
-                <path
-                  fill="#FBBC05"
-                  d="M11.69 28.18a13.24 13.24 0 0 1 0-8.36v-5.7H4.34a22 22 0 0 0 0 19.76Z"
-                />
-                <path
-                  fill="#EA4335"
-                  d="M24 10.75c3.23 0 6.13 1.11 8.41 3.29l6.31-6.31A21.14 21.14 0 0 0 24 2 22 22 0 0 0 4.34 14.12l7.35 5.7C13.42 14.62 18.27 10.75 24 10.75Z"
-                />
-              </svg>
-              Continue with Google
+    <main className="sign-in">
+      <section className="login">
+        <Brand />
+        {sent ? (
+          <div className="sent" role="status">
+            <MailCheck />
+            <h1>Check your inbox</h1>
+            <p>
+              We sent a sign-in link to <b>{sent}</b>. Open it on this device to
+              continue.
+            </p>
+            <button className="outline" onClick={() => setSent("")}>
+              <ArrowLeft />
+              Back to sign in
             </button>
-            <div className="alternative">or</div>
+          </div>
+        ) : (
+          <>
+            <h1>Sign in to Subly</h1>
+            <p>
+              Track your subscriptions, see what you spend, and check upcoming
+              renewals on any device.
+            </p>
+            {google && (
+              <>
+                <button
+                  className="google"
+                  disabled={!!busy}
+                  onClick={signInWithGoogle}
+                >
+                  <svg viewBox="0 0 48 48" aria-hidden="true">
+                    <path
+                      fill="#4285F4"
+                      d="M45.1 24.5c0-1.6-.14-3.1-.41-4.5H24v8.51h11.83a10.1 10.1 0 0 1-4.39 6.64v5.52h7.11c4.16-3.83 6.55-9.47 6.55-16.17Z"
+                    />
+                    <path
+                      fill="#34A853"
+                      d="M24 46c5.94 0 10.92-1.97 14.56-5.33l-7.11-5.52c-1.97 1.32-4.49 2.1-7.45 2.1-5.73 0-10.58-3.87-12.31-9.07H4.34v5.7A22 22 0 0 0 24 46Z"
+                    />
+                    <path
+                      fill="#FBBC05"
+                      d="M11.69 28.18a13.24 13.24 0 0 1 0-8.36v-5.7H4.34a22 22 0 0 0 0 19.76Z"
+                    />
+                    <path
+                      fill="#EA4335"
+                      d="M24 10.75c3.23 0 6.13 1.11 8.41 3.29l6.31-6.31A21.14 21.14 0 0 0 24 2 22 22 0 0 0 4.34 14.12l7.35 5.7C13.42 14.62 18.27 10.75 24 10.75Z"
+                    />
+                  </svg>
+                  {busy === "google"
+                    ? "Opening Google…"
+                    : "Continue with Google"}
+                </button>
+                <div className="alternative">or use email</div>
+              </>
+            )}
+            <form onSubmit={submit}>
+              <label>
+                Email address
+                <span className="email-field">
+                  <Mail />
+                  <input
+                    name="email"
+                    type="email"
+                    required
+                    autoComplete="email"
+                    placeholder="you@example.com"
+                  />
+                </span>
+              </label>
+              <button className="primary" disabled={!!busy}>
+                {busy === "email" ? "Sending…" : "Email me a sign-in link"}
+                <ArrowRight />
+              </button>
+            </form>
+            {status && <p role="alert">{status}</p>}
+            {import.meta.env.MAIL_CONFIGURED && (
+              <p className="hint">
+                You’ll get renewal emails 3 days in advance. Change this anytime
+                in Settings.
+              </p>
+            )}
+            {import.meta.env.DEV && hasLocalData() && (
+              <p className="previous">
+                <button className="link" onClick={localBackup}>
+                  Download previous local data
+                </button>
+                Import your backup in Settings after signing in.
+              </p>
+            )}
           </>
         )}
-        <form onSubmit={submit}>
-          <label>
-            Email address
-            <input
-              name="email"
-              type="email"
-              required
-              autoComplete="email"
-              placeholder="you@example.com"
-            />
-          </label>
-          <footer>
-            <button className="primary" disabled={busy}>
-              {busy ? "Sending…" : "Email me a sign-in link"}
-            </button>
-          </footer>
-        </form>
-        {status && <p role="status">{status}</p>}
-        {import.meta.env.DEV && (
-          <p>
-            <button className="link" onClick={localBackup}>
-              Download previous local data
-            </button>
-            Import your backup in Settings after signing in.
-          </p>
-        )}
       </section>
+      <SignInArt />
     </main>
   );
 }
@@ -199,16 +257,22 @@ function Tracker({ App, user }) {
   }, [user.id]);
   if (failed)
     return (
-      <main className="account">
-        Could not load your subscriptions.
-        <button onClick={() => location.reload()}>Retry</button>
+      <main className="account-status">
+        <Brand />
+        <p role="alert">Could not load your subscriptions.</p>
+        <button className="primary" onClick={() => location.reload()}>
+          Retry
+        </button>
         <button onClick={logout}>Sign out</button>
       </main>
     );
   return data ? (
     <App user={user} initial={data} />
   ) : (
-    <main className="account">Loading subscriptions…</main>
+    <main className="account-status">
+      <Brand />
+      <p role="status">Loading subscriptions…</p>
+    </main>
   );
 }
 export function Accounts({ App }) {
@@ -226,11 +290,17 @@ export function Accounts({ App }) {
     return import.meta.env.DEV && !url && !key ? (
       <App />
     ) : (
-      <main className="account">
+      <main className="account-status">
+        <Brand />
         Account setup is incomplete. Contact the site owner.
       </main>
     );
   if (user === undefined)
-    return <main className="account">Checking sign-in…</main>;
+    return (
+      <main className="account-status">
+        <Brand />
+        <p role="status">Checking sign-in…</p>
+      </main>
+    );
   return user ? <Tracker key={user.id} user={user} App={App} /> : <Login />;
 }

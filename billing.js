@@ -52,6 +52,22 @@ export function monthly(s) {
     ? 0
     : s.cents * (s.cycle === "Weekly" ? 52 / 12 : 1 / cycles[s.cycle]);
 }
+export function renewalsInMonth(items, today, month) {
+  const first = month + "-01";
+  const from = first > today ? first : today;
+  const bills = [];
+  for (const item of items) {
+    if (item.paused) continue;
+    for (
+      let due = next(item, from);
+      due.slice(0, 7) === month;
+      due = next(item, addDays(due, 1))
+    ) {
+      bills.push({ ...item, due });
+    }
+  }
+  return bills.sort((a, b) => a.due.localeCompare(b.due));
+}
 export function sample(today) {
   return [
     ["Netflix", 1599, 0, 1, "Standard"],

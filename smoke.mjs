@@ -11,7 +11,8 @@ try {
   for (const width of [1360, 390]) {
     const p = await browser.newPage({ viewport: { width, height: 860 } });
     p.setDefaultTimeout(3500);
-    p.on("pageerror", console.error);
+    const errors = [];
+    p.on("pageerror", (error) => errors.push(error.message));
     const click = (name) =>
       p.getByRole("button", { name, exact: true }).click();
     await p.addInitScript(() => {
@@ -26,8 +27,62 @@ try {
       };
     });
     await p.goto(server.resolvedUrls.local[0]);
+    await p.waitForSelector(".item");
+    const subscriptions = p.locator(".item");
+    const search = p.getByRole("searchbox");
+    await p.keyboard.press("/");
+    assert.ok(
+      await search.evaluate((input) => input === document.activeElement),
+    );
+    await search.fill("nonexistent");
+    await click("Clear search and filters");
+    assert.equal(await subscriptions.count(), 8);
+    await click("Filters");
+    await p.locator("select[name=category]").selectOption("Productivity");
+    await p.locator("select[name=sort]").selectOption("price");
+    await click("Apply filters");
+    assert.equal(await subscriptions.count(), 2);
+    assert.match(await subscriptions.first().innerText(), /ChatGPT/);
+    await click("Remove category Productivity");
+    await click("Reset sort");
+    const actions = p.getByRole("button", { name: "Actions for Spotify" });
+    await actions.focus();
+    await p.keyboard.press("Enter");
+    await p.keyboard.press("Tab");
+    assert.equal(await p.locator(":focus").innerText(), "Edit subscription");
+    await p.keyboard.press("Escape");
+    assert.ok(
+      await actions.evaluate((button) => document.activeElement === button),
+    );
+    assert.equal(await actions.getAttribute("aria-expanded"), "false");
+    await click("Actions for Netflix");
+    await click("Pause tracking");
+    await click("Paused");
+    assert.equal(await subscriptions.count(), 1);
+    assert.match(await subscriptions.innerText(), /Netflix/);
+    await click("Actions for Netflix");
+    await click("Resume tracking");
+    await click("All");
+    await p.getByLabel("Spending period").selectOption("Yearly");
+    const annual = await p.locator(".heroText strong").innerText();
+    await click("Insights");
+    assert.equal(await p.locator(".donut strong").innerText(), annual);
+    await click("Monthly");
+    await p.locator("summary").filter({ hasText: "Productivity" }).click();
+    assert.equal(await p.locator("details[open] button").count(), 2);
+    await click("Overview");
+    assert.equal(await p.getByLabel("Spending period").inputValue(), "Monthly");
     await click("Add subscription");
+    await p.locator("[name=name]").fill("   ");
+    assert.equal(
+      await p.locator("[name=name]").evaluate((input) => input.validity.valid),
+      false,
+    );
     await p.locator("[name=name]").fill("Test service");
+    await p.locator("[name=cycle]").selectOption("Yearly");
+    await p.locator("[name=price]").fill("1200");
+    assert.match(await p.locator(".estimate").innerText(), /₱100\.00/);
+    await p.locator("[name=cycle]").selectOption("Monthly");
     await p.locator("[name=price]").fill("1234.50");
     await p.locator("form .primary").click();
     await p.waitForSelector(".item");
@@ -50,15 +105,33 @@ try {
     const backup = await (await download).path();
     await click("Close");
     await click("Calendar");
+    await p.locator(".has-bills").first().click();
+    assert.equal(await p.locator(".agenda .renew").count(), 1);
+    assert.equal(
+      await p.locator(".agenda-total strong").innerText(),
+      "₱1,234.50",
+    );
+    await click("Show all");
+    await click("Next month");
+    await click("Today");
     await p.locator(".renew").first().click();
     await p.locator("select[name=status]").selectOption("Paused");
     await click("Save changes");
     await click("Overview");
     assert.equal(await p.locator(".heroText strong").innerText(), "₱0.00");
     await p.locator(".item").click();
+    await p.locator("[name=plan]").fill("Unsaved plan");
+    await click("Delete");
+    await click("Back");
+    assert.equal(await p.locator("[name=plan]").inputValue(), "Unsaved plan");
     await click("Delete");
     await click("Delete");
     await p.waitForSelector(".empty");
+    await click("Spotify");
+    assert.equal(await p.locator("[name=name]").inputValue(), "Spotify");
+    assert.equal(await p.locator("[name=price]").inputValue(), "");
+    assert.equal(await p.locator("[name=category]").inputValue(), "Music");
+    await click("Cancel");
     await click("Settings");
     p.once("dialog", (d) => d.accept());
     await p.locator("input[type=file]").setInputFiles(backup);
@@ -89,6 +162,8 @@ try {
     });
     await p.reload();
     assert.equal(await p.locator(".heroText strong").innerText(), "₱0.00");
+    assert.deepEqual(errors, []);
+    await p.close();
     console.log("Passed at width", width);
   }
 } finally {

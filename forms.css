@@ -1,0 +1,432 @@
+/* Dialogs and form controls */
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+dialog {
+  border-radius: 20px;
+  width: min(468px, 94%);
+  min-width: 0;
+  max-width: none;
+  max-height: min(94dvh, 100% - 24px);
+  padding: 0;
+  color: inherit;
+  background: white;
+  border: 0;
+  box-shadow: 0 20px 80px #17274c40;
+  overscroll-behavior: contain;
+}
+dialog[open] {
+  animation: show-dialog 0.16s ease-out;
+}
+@keyframes show-dialog {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+dialog::backdrop {
+  background: #121b37a1;
+  backdrop-filter: blur(4px);
+}
+.dialog-body {
+  --pad: 26px;
+  padding: 0 var(--pad);
+}
+.dialog-heading,
+dialog footer {
+  position: sticky;
+  padding: 16px var(--pad);
+  margin-inline: calc(-1 * var(--pad));
+  background: white;
+  z-index: 1;
+}
+.dialog-heading {
+  top: 0;
+  padding-bottom: 8px;
+}
+.dialog-heading h2 {
+  font-size: 22px;
+}
+.dialog-heading .icon-button {
+  margin-right: -8px;
+}
+dialog footer {
+  bottom: 0;
+  border-top: 1px solid var(--line);
+  margin-top: 22px;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+dialog [role="status"],
+dialog [role="alert"] {
+  flex-basis: 100%;
+  font-size: 13px;
+}
+dialog form label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  font-weight: 570;
+  font-size: 13px;
+  margin-top: 15px;
+}
+form input:not([type="checkbox"], [type="file"]),
+form select {
+  border: 1px solid #d5dcea;
+  background: white;
+  border-radius: var(--control);
+  padding: 0 12px;
+  height: 43px;
+  width: 100%;
+  min-width: 0;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 430;
+}
+form select {
+  cursor: pointer;
+}
+input::placeholder {
+  color: #6e7b93;
+}
+form input:not([type="checkbox"], [type="file"]):focus,
+form select:focus {
+  border-color: #5173ee;
+  outline: none;
+  box-shadow: 0 0 0 3px #315eeb1c;
+}
+form input[type="date"] {
+  appearance: none;
+}
+form input[type="date"]::-webkit-date-and-time-value {
+  text-align: left;
+}
+.hint {
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+  font-weight: 430;
+}
+p.hint {
+  margin-top: 6px;
+}
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.service-input {
+  position: relative;
+}
+.service-input .logo {
+  position: absolute;
+  left: 9px;
+  top: 8px;
+  height: 27px;
+  width: 27px;
+  font-size: 13px;
+  border-radius: 7px;
+}
+form .service-input .logo + input {
+  padding-left: 46px;
+}
+.note,
+.estimate {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  background: var(--tint);
+  border-radius: 11px;
+  color: #384e91;
+  font-size: 13px;
+  padding: 12px 14px;
+}
+.note {
+  margin-top: 9px;
+}
+.note .link {
+  min-height: 0;
+}
+.estimate {
+  background: #f4f7fc;
+  padding-block: 13px;
+  margin-top: 18px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.estimate svg {
+  color: var(--blue);
+  margin-right: 3px;
+}
+.estimate span {
+  flex: 1;
+}
+.estimate b {
+  display: block;
+  font-size: 14px;
+  color: var(--ink);
+  margin-top: 2px;
+}
+.estimate span + span {
+  border-left: 1px solid #dbe2ef;
+  padding-left: 16px;
+}
+.push-left {
+  margin-right: auto;
+}
+.danger {
+  color: var(--red);
+  min-height: 42px;
+}
+.danger svg,
+.settings-group svg,
+.outline svg {
+  width: 17px;
+  height: 17px;
+}
+button.danger:not(:disabled):hover {
+  color: #971530;
+  background: #fff5f6;
+}
+.destructive {
+  background: var(--red);
+}
+button.destructive:not(:disabled):hover {
+  color: white;
+  background: #a21b35;
+}
+.compact-dialog {
+  width: min(412px, 94%);
+}
+.compact-dialog .dialog-body {
+  padding-bottom: var(--pad);
+}
+.compact-dialog footer {
+  margin-bottom: calc(-1 * var(--pad));
+}
+.compact-dialog p {
+  margin-block: 5px 15px;
+}
+.choice {
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  text-align: left;
+  padding: 14px;
+  gap: 13px;
+  margin-top: 9px;
+}
+.choice:hover {
+  background: #f6f8ff;
+}
+.choice.selected {
+  opacity: 1;
+  color: var(--blue);
+  background: var(--tint);
+  border-color: #bccbff;
+}
+.choice > span {
+  margin-right: auto;
+  display: grid;
+  gap: 2px;
+}
+.choice span span {
+  font-size: 13px;
+  font-weight: 455;
+  color: var(--muted);
+}
+
+/* Settings */
+.settings {
+  width: min(508px, 94%);
+}
+.identity {
+  padding: 8px 0;
+}
+.identity b {
+  margin-right: auto;
+}
+.identity button {
+  flex-shrink: 0;
+}
+.settings-group {
+  border-top: 1px solid var(--line);
+  margin-top: 19px;
+  padding-top: 19px;
+}
+.settings-group h3,
+.storage-hint {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.settings-group h3 svg,
+.storage-hint svg {
+  color: var(--muted);
+}
+.settings label.email-toggle {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+}
+.email-toggle input {
+  margin: 0;
+  width: 17px;
+  height: 17px;
+  accent-color: var(--blue);
+}
+.reminder-settings button {
+  margin-top: 14px;
+}
+.storage-hint {
+  align-items: start;
+  margin: 11px 0 14px;
+  font-size: 13px;
+}
+.storage-hint svg {
+  margin-top: 2px;
+}
+.backup-actions {
+  display: grid;
+  gap: 9px;
+}
+.settings .outline {
+  font-size: 13px;
+  font-weight: 555;
+}
+.settings label.restore {
+  display: flex;
+  margin: 0;
+  align-items: center;
+  position: relative;
+}
+.restore input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+
+/* Save and error feedback */
+.toast {
+  position: fixed;
+  z-index: 6;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(22px + var(--nav-height, 0px));
+  padding: 9px 13px 9px 18px;
+  border-radius: 13px;
+  background: #17213a;
+  color: white;
+  width: max-content;
+  max-width: 92%;
+  box-shadow: 0 8px 28px #1227542b;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  overflow-wrap: anywhere;
+}
+.toast[role="alert"] {
+  background: #94243b;
+}
+.toast[role="status"] {
+  pointer-events: none;
+}
+.toast .icon-button {
+  pointer-events: auto;
+}
+.toast > svg {
+  color: #75e7b8;
+}
+.toast .icon-button {
+  color: white;
+  width: 32px;
+  height: 32px;
+}
+.toast .icon-button svg {
+  width: 16px;
+}
+@media (max-width: 600px) {
+  dialog {
+    max-height: calc(100dvh - 20px);
+  }
+  .dialog-body {
+    --pad: 18px;
+  }
+  .dialog-heading {
+    padding-block: 11px 4px;
+  }
+  .dialog-heading h2 {
+    font-size: 20px;
+  }
+  form input:not([type="checkbox"], [type="file"]),
+  form select {
+    font-size: 16px;
+    padding-inline: 10px;
+  }
+  .pair {
+    gap: 10px;
+  }
+  dialog footer {
+    padding-block: 13px;
+    gap: 8px;
+  }
+  dialog footer button {
+    font-size: 13px;
+    gap: 5px;
+  }
+  dialog footer .primary,
+  dialog footer .outline {
+    padding-inline: 12px;
+  }
+  .estimate {
+    gap: 6px;
+  }
+  .estimate span + span {
+    padding-left: 12px;
+  }
+}
+@media (max-width: 370px) {
+  .dialog-body {
+    --pad: 14px;
+  }
+  .estimate svg,
+  .editor footer .danger svg {
+    display: none;
+  }
+  .estimate {
+    padding: 10px;
+  }
+  .estimate b {
+    font-size: 13px;
+  }
+  .estimate {
+    flex-wrap: wrap;
+  }
+  .estimate span {
+    flex-basis: 100%;
+    display: flex;
+    gap: 5px;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  .estimate span + span {
+    border: none;
+    padding-left: 0;
+  }
+  form select {
+    font-size: 14px;
+    padding-inline: 6px;
+  }
+  dialog footer .primary,
+  dialog footer .outline {
+    padding-inline: 9px;
+  }
+  .hint {
+    font-size: 12px;
+  }
+}

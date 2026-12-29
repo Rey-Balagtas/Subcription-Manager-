@@ -1,0 +1,231 @@
+.account-status {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 18px;
+  text-align: center;
+  padding: 24px;
+}
+.sign-in {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  background: white;
+  padding: 20px;
+}
+.login {
+  width: min(400px, 82%);
+  margin: auto;
+  padding: 48px 0;
+}
+.login .brand {
+  margin-bottom: 48px;
+}
+.login h1 {
+  font-size: 35px;
+  letter-spacing: -0.045em;
+}
+.login p {
+  font-size: 15px;
+  margin-top: 12px;
+}
+.login .google,
+.login .primary,
+.sent .outline {
+  border-radius: 12px;
+  width: 100%;
+  min-height: 50px;
+  gap: 11px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.login .google {
+  border: 1px solid #ced5e3;
+  margin-top: 30px;
+}
+.google:hover {
+  background: #f8faff;
+}
+.google svg {
+  width: 21px;
+  height: 21px;
+}
+.alternative {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 25px;
+}
+.alternative::before,
+.alternative::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+.login form {
+  margin-top: 26px;
+}
+.login label {
+  display: grid;
+  gap: 8px;
+  font-weight: 580;
+}
+.email-field {
+  position: relative;
+}
+.email-field svg {
+  position: absolute;
+  top: 15px;
+  left: 15px;
+  color: var(--muted);
+}
+.email-field input[type="email"] {
+  height: 50px;
+  padding-left: 45px;
+  font-size: 15px;
+  border-radius: 12px;
+}
+.login .primary {
+  margin-top: 18px;
+}
+.login p.hint,
+.login .previous {
+  font-size: 13px;
+  margin-top: 18px;
+}
+.previous .link {
+  display: flex;
+}
+.sent > svg {
+  width: 40px;
+  height: 40px;
+  margin-bottom: 14px;
+  color: var(--blue);
+}
+.sent .outline {
+  margin-top: 26px;
+}
+.sign-in-art {
+  position: relative;
+  min-height: 650px;
+  border-radius: 24px;
+  background: #3450a4;
+  overflow: hidden;
+}
+.preview {
+  position: absolute;
+  width: min(446px, 85%);
+  padding: 20px 24px 10px;
+  background: #ffffffed;
+  border: 1px solid #ffffffde;
+  box-shadow:
+    0 18px 48px #152d751f,
+    0 3px 8px #152d750f;
+  border-radius: 20px;
+  top: 26%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  backdrop-filter: blur(12px);
+}
+.preview h2 {
+  font-size: 18px;
+}
+.preview .row span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.preview .renew + .renew {
+  border-color: #dfe5f0;
+}
+.preview .when svg {
+  display: none;
+}
+@media (max-width: 1030px) {
+  .sign-in {
+    padding: 14px;
+  }
+  .login {
+    width: 86%;
+    margin-left: 5%;
+  }
+  .login h1 {
+    font-size: 31px;
+  }
+  .preview {
+    width: 90%;
+    padding: 18px 16px 9px;
+  }
+  .preview h2 {
+    font-size: 16px;
+  }
+  .preview .renew {
+    gap: 7px;
+    padding-block: 10px;
+  }
+}
+@media (max-width: 800px) {
+  .sign-in {
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .sign-in-art {
+    order: -1;
+    min-height: 0;
+    height: clamp(150px, 25dvh, 230px);
+    border-radius: 0;
+  }
+  .sign-in-art .land {
+    height: 215%;
+    top: -60%;
+  }
+  .preview {
+    display: none;
+  }
+  .login {
+    width: min(400px, 87%);
+    margin: 0 auto;
+    padding: 32px 0 44px;
+  }
+  .login .brand {
+    margin-bottom: 25px;
+  }
+  .login h1 {
+    font-size: 29px;
+  }
+  .login p {
+    font-size: 14px;
+    margin-top: 9px;
+  }
+  .login .google,
+  .login .primary {
+    font-size: 14px;
+  }
+  .login .google {
+    margin-top: 25px;
+  }
+  .email-field input[type="email"] {
+    font-size: 16px;
+  }
+  .alternative {
+    margin-top: 20px;
+  }
+  .login form {
+    margin-top: 20px;
+  }
+}
+@media (max-height: 680px) and (max-width: 800px) {
+  .sign-in-art {
+    height: 110px;
+  }
+  .login {
+    padding-block: 19px;
+  }
+  .login .brand {
+    margin-bottom: 14px;
+  }
+}

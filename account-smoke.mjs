@@ -16,6 +16,8 @@ await server.listen();
 const browser = await chromium.launch({ channel: "chrome" });
 try {
   const p = await browser.newPage();
+  const errors = [];
+  p.on("pageerror", (error) => errors.push(error.message));
   p.setDefaultTimeout(5000);
   let row;
   let google = false;
@@ -51,6 +53,8 @@ try {
   await p.getByLabel("Email address").fill(user.email);
   await p.getByText("Email me a sign-in link").click();
   await p.getByText(/Check your inbox/).waitFor();
+  await p.getByText("Back to sign in").click();
+  await p.getByLabel("Email address").waitFor();
   const button = p.getByRole("button", { name: "Continue with Google" });
   assert.equal(await button.count(), 0);
   google = true;
@@ -82,6 +86,23 @@ try {
   assert.equal(row.email_enabled, true);
   await p.reload();
   await p.locator(".item").waitFor();
+  await p.getByRole("button", { name: "Actions for Private plan" }).click();
+  await p.getByText("Pause tracking", { exact: true }).click();
+  await p.locator(".item .paused").waitFor();
+  assert.equal(row.items[0].paused, true);
+  await p.getByRole("button", { name: "Actions for Private plan" }).click();
+  await p.getByText("Resume tracking", { exact: true }).click();
+  await p.locator(".item .badge:not(.paused)").waitFor();
+  assert.equal(row.items[0].paused, false);
+  row.revision = crypto.randomUUID();
+  await p.locator(".item").click();
+  await p.locator("[name=plan]").fill("Draft");
+  await p.getByText("Save changes").click();
+  await p.getByText(/Unable to save/).waitFor();
+  assert.equal(await p.locator("[name=plan]").inputValue(), "Draft");
+  assert.equal(row.items[0].plan, "");
+  await p.keyboard.press("Escape");
+  await p.reload();
   await p.getByLabel("Settings", { exact: true }).click();
   await p.getByRole("checkbox").uncheck();
   await p.getByText("Save settings").click();
@@ -91,6 +112,7 @@ try {
   await p.getByText("Sign out").click();
   await p.getByLabel("Email address").waitFor();
   assert.equal(await p.getByText("Private plan").count(), 0);
+  assert.deepEqual(errors, []);
   console.log("Account smoke passed with simulated Supabase responses");
 } finally {
   await browser.close();

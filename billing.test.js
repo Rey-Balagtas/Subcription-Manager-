@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { next, monthly } from "./billing.js";
+import { next, monthly, renewalsInMonth } from "./billing.js";
 for (const [cycle, start, today, expected] of [
   ["Monthly", "2026-01-31", "2026-02-10", "2026-02-28"],
   ["Monthly", "2026-01-31", "2026-03-01", "2026-03-31"],
@@ -23,6 +23,43 @@ test("monthly estimates exclude paused plans", () => {
     assert.equal(monthly({ cycle, cents: 1200 }), expected);
     assert.equal(monthly({ cycle, cents: 1200, paused: true }), 0);
   }
+});
+
+test("the current calendar month includes today and skips past and paused payments", () => {
+  const items = [
+    { id: 1, start: "2026-12-01", cycle: "Weekly" },
+    { id: 2, start: "2026-12-15", cycle: "Monthly", paused: true },
+    { id: 3, start: "2026-09-21", cycle: "Quarterly" },
+    { id: 4, start: "2026-11-14", cycle: "Monthly" },
+  ];
+  assert.deepEqual(
+    renewalsInMonth(items, "2026-12-15", "2026-12").map(({ id, due }) => [
+      id,
+      due,
+    ]),
+    [
+      [1, "2026-12-15"],
+      [3, "2026-12-21"],
+      [1, "2026-12-22"],
+      [1, "2026-12-29"],
+    ],
+  );
+});
+
+test("the calendar preserves separate renewals on a leap day", () => {
+  const items = [
+    { id: 1, start: "2027-12-31", cycle: "Monthly" },
+    { id: 2, start: "2024-02-29", cycle: "Yearly" },
+    { id: 3, start: "2028-03-01", cycle: "Weekly" },
+  ];
+  const bills = renewalsInMonth(items, "2027-12-29", "2028-02");
+  assert.deepEqual(
+    bills.map(({ id, due }) => [id, due]),
+    [
+      [1, "2028-02-29"],
+      [2, "2028-02-29"],
+    ],
+  );
 });
 import { restore } from "./backup.js";
 import { sample } from "./billing.js";
