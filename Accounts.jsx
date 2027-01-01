@@ -13,6 +13,7 @@ export async function persist(user, data) {
   const row = {
     user_id: user.id,
     items: data.items,
+    budget_cents: data.budgetCents ?? null,
     currency: data.currency,
     email_enabled: data.emailEnabled,
     revision: crypto.randomUUID(),
@@ -236,13 +237,14 @@ function Tracker({ App, user }) {
       try {
         const { data: row, error } = await client
           .from("trackers")
-          .select("revision,items,currency,email_enabled")
+          .select("revision,items,currency,email_enabled,budget_cents")
           .eq("user_id", user.id)
           .maybeSingle();
         if (error) throw error;
         if (alive)
           set({
             items: row?.items ?? [],
+            budgetCents: row?.budget_cents ?? null,
             currency: row?.currency ?? "PHP",
             emailEnabled: row?.email_enabled ?? true,
             revision: row?.revision,

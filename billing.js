@@ -68,6 +68,23 @@ export function renewalsInMonth(items, today, month) {
   }
   return bills.sort((a, b) => a.due.localeCompare(b.due));
 }
+export function upcomingCharges(items, today) {
+  const through = addDays(today, 6);
+  const month = today.slice(0, 7);
+  const current = renewalsInMonth(items, today, month);
+  const following = through.slice(0, 7);
+  const week =
+    following === month
+      ? current
+      : current.concat(renewalsInMonth(items, today, following));
+  const sum = (bills) => bills.reduce((total, bill) => total + bill.cents, 0);
+  return {
+    through,
+    week: sum(week.filter((bill) => bill.due <= through)),
+    month: sum(current),
+  };
+}
+
 export function sample(today) {
   return [
     ["Netflix", 1599, 0, 1, "Standard"],

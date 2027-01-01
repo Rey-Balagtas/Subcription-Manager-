@@ -42,6 +42,20 @@ try {
     await p.waitForSelector(".item");
     assert.equal(await theme(), "dark");
     if (width === 1360) await click("Dark mode");
+    await click("Set budget");
+    await p.locator("[name=limit]").fill("10");
+    await click("Save budget");
+    await p.locator(".over-limit").waitFor();
+    await p.reload();
+    await p.locator(".over-limit").waitFor();
+    assert.ok(
+      await p.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+    await click("Edit budget");
+    await click("Remove limit");
+    await p.getByText("Set budget").waitFor();
     const subscriptions = p.locator(".item");
     const search = p.getByRole("searchbox");
     await p.keyboard.press("/");

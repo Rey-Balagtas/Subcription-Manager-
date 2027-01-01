@@ -25,6 +25,73 @@ function FormStatus({ saving, error }) {
   return null;
 }
 
+export function BudgetDialog({
+  budget,
+  currency,
+  total,
+  money,
+  demo,
+  save,
+  saving,
+  error,
+  close,
+}) {
+  return (
+    <Dialog title="Monthly budget" close={close} busy={saving}>
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          save(
+            Math.round(event.currentTarget.elements.limit.valueAsNumber * 100),
+          );
+        }}
+      >
+        <fieldset disabled={saving}>
+          <label>
+            Monthly limit ({currency})
+            <input
+              data-focus
+              name="limit"
+              type="number"
+              inputMode="decimal"
+              required
+              min="0.01"
+              max="999999999"
+              step="0.01"
+              placeholder="0.00"
+              defaultValue={budget ? budget / 100 : ""}
+            />
+          </label>
+          <p className="hint">
+            Your active plans average {money(total)} a month. Annual and
+            quarterly costs are spread across months.
+          </p>
+          {demo && (
+            <p className="hint">This limit applies only to sample data.</p>
+          )}
+          <footer>
+            <FormStatus saving={saving} error={error} />
+            {budget ? (
+              <button
+                type="button"
+                className="danger push-left"
+                onClick={() => save(null)}
+              >
+                Remove limit
+              </button>
+            ) : (
+              <button type="button" className="outline" onClick={close}>
+                Cancel
+              </button>
+            )}
+            <button className="primary">Save budget</button>
+          </footer>
+        </fieldset>
+      </form>
+    </Dialog>
+  );
+}
+
 export function SubscriptionEditor({
   item,
   today,
@@ -439,7 +506,7 @@ export function SettingsDialog({
                       window.confirm(
                         "Replace your personal list with " +
                           restored.items.length +
-                          " saved subscriptions and restore the backup currency?",
+                          " saved subscriptions and restore the backup currency and budget?",
                       )
                     ) {
                       restoreData(restored);

@@ -1346,3 +1346,79 @@ button.item:not(:disabled):hover {
     animation: none !important;
   }
 }
+
+.outlook {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.65fr;
+  align-items: center;
+  padding-block: 18px;
+  margin-bottom: var(--gap);
+  font-size: 13px;
+  font-weight: 560;
+  color: var(--body);
+  font-variant-numeric: tabular-nums;
+}
+.outlook > div {
+  min-width: 0;
+  padding-inline: var(--gutter);
+  overflow-wrap: anywhere;
+}
+.outlook > div + div {
+  border-left: 1px solid var(--line);
+}
+.outlook strong {
+  display: block;
+  font-size: clamp(18px, 2vw, 23px);
+  letter-spacing: -0.035em;
+  color: var(--ink);
+  margin-block: 2px;
+}
+.outlook small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 450;
+}
+.outlook .row {
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.outlook .link {
+  min-height: 34px;
+}
+.budget-track {
+  height: 7px;
+  border-radius: 8px;
+  background: var(--segmented);
+  margin: 4px 0 9px;
+}
+.budget-track > div {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--blue);
+}
+.outlook b {
+  color: var(--ink);
+}
+.over-limit b {
+  color: var(--red);
+}
+.over-limit .budget-track > div {
+  background: var(--red);
+}
+@media (max-width: 800px) {
+  .outlook {
+    grid-template-columns: 1fr 1fr;
+    padding-block: 14px;
+  }
+  .outlook > div {
+    padding-inline: 14px;
+  }
+  .outlook > div:last-child {
+    grid-column: 1 / -1;
+    margin: 12px 14px 0;
+    padding: 7px 0 0;
+    border-left: none;
+    border-top: 1px solid var(--line);
+  }
+}

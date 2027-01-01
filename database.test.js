@@ -18,6 +18,9 @@ insert into auth.users values ('${a}','a@example.org',now()),('${b}','b@example.
   await db.exec(
     await readFile("supabase/migrations/202612290002_retry.sql", "utf8"),
   );
+  await db.exec(
+    await readFile("supabase/migrations/202701010001_budget.sql", "utf8"),
+  );
   const query = async (sql) => (await db.query(sql)).rows;
   await db.exec(
     `set role authenticated; set app.uid='${a}'; insert into trackers default values;set app.uid='${b}'; insert into trackers default values;`,
@@ -34,6 +37,14 @@ insert into auth.users values ('${a}','a@example.org',now()),('${b}','b@example.
   await assert.rejects(
     query(`update trackers set user_id='${a}'`),
     /row-level security/,
+  );
+  assert.deepEqual(
+    await query("update trackers set budget_cents=1200 returning budget_cents"),
+    [{ budget_cents: 1200 }],
+  );
+  await assert.rejects(
+    query("update trackers set budget_cents=0"),
+    /check constraint/,
   );
   const rpc = "select email from reminder_accounts('2027-01-01')";
   await assert.rejects(query(rpc), /permission denied/);

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { next, monthly, renewalsInMonth } from "./billing.js";
+import { next, monthly, renewalsInMonth, upcomingCharges } from "./billing.js";
 for (const [cycle, start, today, expected] of [
   ["Monthly", "2026-01-31", "2026-02-10", "2026-02-28"],
   ["Monthly", "2026-01-31", "2026-03-01", "2026-03-31"],
@@ -70,4 +70,38 @@ test("restores personal data and rejects invalid schedules", () => {
   assert.equal(read().items[0].name, "Netflix");
   items[0].cycle = "Invalid";
   assert.throws(read);
+});
+
+test("seven days include today and cross years, while monthly dues end in December", () => {
+  const items = [
+    { start: "2026-12-29", cycle: "Weekly", cents: 100 },
+    { start: "2025-12-31", cycle: "Yearly", cents: 12000 },
+    { start: "2027-01-04", cycle: "Monthly", cents: 300 },
+    { start: "2027-01-05", cycle: "Monthly", cents: 500 },
+    { start: "2026-12-30", cycle: "Monthly", cents: 700, paused: true },
+  ];
+  assert.deepEqual(upcomingCharges(items, "2026-12-29"), {
+    week: 12400,
+    month: 12100,
+    through: "2027-01-04",
+  });
+});
+test("month totals include every remaining weekly payment", () => {
+  assert.deepEqual(
+    upcomingCharges(
+      [{ start: "2027-01-01", cycle: "Weekly", cents: 150 }],
+      "2027-01-02",
+    ),
+    { week: 150, month: 600, through: "2027-01-08" },
+  );
+});
+test("backup budgets are optional and validated", () => {
+  const read = (budgetCents) =>
+    restore(
+      JSON.stringify({ version: 1, items: [], currency: "PHP", budgetCents }),
+    );
+  assert.equal(read().budgetCents, null);
+  assert.equal(read(1500).budgetCents, 1500);
+  for (const invalid of [0, -1, 1.5, "100", 100000000000])
+    assert.throws(() => read(invalid));
 });

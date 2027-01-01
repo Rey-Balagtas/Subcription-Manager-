@@ -17,6 +17,7 @@ import Overview, { defaultFilters } from "./Overview";
 import Calendar from "./Calendar";
 import Insights from "./Insights";
 import {
+  BudgetDialog,
   DataDialog,
   DeleteDialog,
   SettingsDialog,
@@ -141,6 +142,8 @@ export default function Dashboard({ user, initial }) {
     );
   const { demo, currency } = data;
   const field = demo ? "examples" : "items";
+  const budgetField = demo ? "sampleBudgetCents" : "budgetCents";
+  const budget = data[budgetField];
   const money = formatMoney(currency);
   const rows = data[field]
     .map((item) => ({ ...item, due: next(item, today) }))
@@ -274,6 +277,11 @@ export default function Dashboard({ user, initial }) {
           />
           {page === "Overview" ? (
             <Overview
+              budget={budget}
+              editBudget={() => {
+                warn("");
+                show("budget");
+              }}
               rows={rows}
               active={active}
               today={today}
@@ -310,6 +318,22 @@ export default function Dashboard({ user, initial }) {
           )}
         </main>
       </div>
+      {modal === "budget" && (
+        <BudgetDialog
+          {...dialogProps}
+          budget={budget}
+          currency={currency}
+          total={total}
+          money={money}
+          demo={demo}
+          save={(value) =>
+            save(
+              { [budgetField]: value },
+              value ? "Budget saved" : "Budget removed",
+            )
+          }
+        />
+      )}
       {modal === "edit" && (
         <SubscriptionEditor
           {...dialogProps}

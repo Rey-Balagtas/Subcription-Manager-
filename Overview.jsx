@@ -18,7 +18,7 @@ import {
   Wallet,
   X,
 } from "lucide-react";
-import { categories, monthly, sample } from "./billing";
+import { categories, monthly, sample, upcomingCharges } from "./billing";
 import Landscape from "./Landscape";
 import {
   Dialog,
@@ -55,15 +55,15 @@ function Spend({ active, money, total, yearly, setYearly }) {
       <div className="heroText">
         <label className="spend-period">
           <Wallet />
-          {period} spend
+          {period} estimate
           <ChevronDown />
           <select
             aria-label="Spending period"
             value={period}
             onChange={(e) => setYearly(e.target.value === "Yearly")}
           >
-            <option value="Monthly">Monthly spend</option>
-            <option value="Yearly">Yearly spend</option>
+            <option value="Monthly">Monthly estimate</option>
+            <option value="Yearly">Yearly estimate</option>
           </select>
         </label>
         <strong
@@ -81,6 +81,64 @@ function Spend({ active, money, total, yearly, setYearly }) {
           {active.length} active{" "}
           {active.length === 1 ? "subscription" : "subscriptions"}
         </div>
+      </div>
+    </section>
+  );
+}
+
+function Outlook({ active, today, money, total, budget, editBudget }) {
+  const charges = upcomingCharges(active, today);
+  const average = Math.round(total);
+  const left = budget - average;
+  return (
+    <section
+      className="surface outlook"
+      aria-label="Scheduled charges and budget"
+    >
+      <div>
+        Next 7 days
+        <strong>{money(charges.week)}</strong>
+        <small>Today through {shortDate(charges.through)}</small>
+      </div>
+      <div>
+        Due this month
+        <strong>{money(charges.month)}</strong>
+        <small>From today onward</small>
+      </div>
+      <div className={budget && left < 0 ? "over-limit" : ""}>
+        <div className="row">
+          Monthly budget
+          <button className="link" aria-haspopup="dialog" onClick={editBudget}>
+            {budget ? (
+              <>
+                <Pencil /> Edit budget
+              </>
+            ) : (
+              <>
+                <Plus /> Set budget
+              </>
+            )}
+          </button>
+        </div>
+        {budget ? (
+          <>
+            <div className="budget-track" aria-hidden="true">
+              <div
+                style={{ width: Math.min(100, (average / budget) * 100) + "%" }}
+              />
+            </div>
+            <small>
+              <b>
+                {left === 0
+                  ? "At limit"
+                  : money(Math.abs(left)) + (left < 0 ? " over" : " left")}
+              </b>{" "}
+              &middot; {money(average)} of {money(budget)}
+            </small>
+          </>
+        ) : (
+          <small>Set a limit for your average monthly cost.</small>
+        )}
       </div>
     </section>
   );
@@ -485,6 +543,8 @@ export default function Overview({
   changeMode,
   yearly,
   setYearly,
+  budget,
+  editBudget,
   ...list
 }) {
   return (
@@ -521,6 +581,14 @@ export default function Overview({
           )}
         </section>
       </div>
+      <Outlook
+        active={active}
+        today={today}
+        money={money}
+        total={total}
+        budget={budget}
+        editBudget={editBudget}
+      />
       {list.rows.length ? (
         <SubscriptionList {...list} money={money} open={open} />
       ) : (

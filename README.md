@@ -13,7 +13,7 @@ Subly tracks recurring expenses on your phone or desktop. See what renews next, 
 
 | View | What you can do |
 | --- | --- |
-| **Overview** | Switch between monthly and yearly spending. Press `/` to search by service or plan and use the status buttons to see active or paused subscriptions. |
+| **Overview** | Switch between monthly and yearly estimates. Set a monthly budget against the average cost of active plans. Scheduled charges include today through the next six days or today through month end, including repeated weekly payments. Press `/` to search by service or plan and use the status buttons to see active or paused subscriptions. |
 | **Calendar** | Select a day with renewals to see its payments and total. Choose **Show all** for the month. The current month shows payments from today onward. |
 | **Insights** | Compare monthly or yearly costs and expand a category to see what each subscription contributes. |
 
@@ -35,7 +35,7 @@ Subly schedules reminders three days before an active subscription renews.
 
 Each signed-in account has a private tracker in Supabase. Refresh to see edits from another device. A revision check prevents an older copy from overwriting newer changes.
 
-Use **Settings → Download personal backup** to save your subscriptions and currency as JSON. **Restore personal backup replaces your current list and currency.** Download a fresh backup before restoring. Keep backups and calendar exports private because they contain subscription details.
+Use **Settings → Download personal backup** to save your subscriptions, monthly budget and currency as JSON. **Restore personal backup replaces your current list, budget and currency.** Download a fresh backup before restoring. Keep backups and calendar exports private because they contain subscription details.
 
 Moving from the original browser-only version? In the original browser profile, open the local sign-in page and select **Download previous local data**. Sign in and restore that file from Settings.
 
@@ -66,7 +66,7 @@ VITE_SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLISHABLE_KEY
 
 For a new project, apply the SQL files in [supabase/migrations](supabase/migrations/) in filename order before the first sign-in. The schema uses [row-level security](https://supabase.com/docs/guides/database/postgres/row-level-security) to isolate account data.
 
-> **Existing deployment** — The initial migration was applied manually through the SQL Editor. Skip that migration on the original project. Reconcile the migration history before enabling automated migrations.
+> **Existing deployment** — Apply the new budget migration before deploying the updated dashboard. The initial migration was applied manually through the SQL Editor. Skip that migration on the original project. Reconcile the migration history before enabling automated migrations.
 
 ### 2. Deploy to Vercel
 

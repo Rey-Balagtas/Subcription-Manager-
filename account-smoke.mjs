@@ -88,8 +88,14 @@ try {
   await p.locator(".item").waitFor();
   assert.equal(row.user_id, user.id);
   assert.equal(row.email_enabled, true);
+  await p.getByText("Set budget").click();
+  await p.locator("[name=limit]").fill("125.50");
+  await p.getByText("Save budget").click();
+  await p.getByText(/26.50 left/).waitFor();
+  assert.equal(row.budget_cents, 12550);
   await p.reload();
   await p.locator(".item").waitFor();
+  await p.getByText(/26.50 left/).waitFor();
   await p.getByRole("button", { name: "Actions for Private plan" }).click();
   await p.getByText("Pause tracking", { exact: true }).click();
   await p.locator(".item .paused").waitFor();
