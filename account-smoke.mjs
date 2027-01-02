@@ -22,6 +22,8 @@ try {
   p.setDefaultTimeout(5000);
   let row;
   let emailRequest;
+  let emailRedirect;
+  let rateLimited = false;
   let googleChallenge;
   const exchanges = [];
   let google = false;
@@ -41,6 +43,19 @@ try {
     if (url.pathname === "/auth/v1/logout")
       return route.fulfill({ status: 204 });
     if (url.pathname === "/auth/v1/otp") {
+      if (rateLimited)
+        return route.fulfill({
+          status: 429,
+          headers: {
+            "x-supabase-api-version": "2024-01-01",
+            "access-control-expose-headers": "x-supabase-api-version",
+          },
+          json: {
+            code: "over_email_send_rate_limit",
+            msg: "Too many requests",
+          },
+        });
+      emailRedirect = url.searchParams.get("redirect_to");
       emailRequest = req.postDataJSON();
       return route.fulfill({ json: {} });
     }
@@ -84,6 +99,13 @@ try {
     return route.fulfill({ json: [{ revision: row.revision }] });
   });
   const base = server.resolvedUrls.local[0];
+  function callbackUrl(redirect, code) {
+    const url = new URL(redirect);
+    assert.equal(url.origin + url.pathname, base);
+    assert.ok(url.searchParams.get("sb_flow_id"));
+    url.searchParams.set("code", code);
+    return url.href;
+  }
   for (const callback of [
     "?code=missing-verifier",
     "#access_token=test-token&refresh_token=test-refresh&expires_in=3600&token_type=bearer",
@@ -102,13 +124,21 @@ try {
   await p.getByText("Email me a sign-in link").click();
   await p.getByText(/Check your inbox/).waitFor();
   assert.equal(emailRequest.code_challenge_method.toLowerCase(), "s256");
-  await p.goto(base + "?code=expired");
+  await p.goto(callbackUrl(emailRedirect, "expired"));
   await p.getByRole("alert").filter({ hasText: "Sign-in failed" }).waitFor();
   assert.equal(p.url(), base);
   await p.getByLabel("Email address").fill(user.email);
   await p.getByText("Email me a sign-in link").click();
   await p.getByText(/Check your inbox/).waitFor();
-  await p.goto(base + "?code=email-code");
+  rateLimited = true;
+  await p.getByText("Back to sign in").click();
+  await p.getByLabel("Email address").fill(user.email);
+  await p.getByText("Email me a sign-in link").click();
+  await p
+    .getByRole("alert")
+    .filter({ hasText: "Email limit reached" })
+    .waitFor();
+  await p.goto(callbackUrl(emailRedirect, "email-code"));
   await p.getByText("Add subscription", { exact: true }).waitFor();
   assert.equal(p.url(), base);
   assert.deepEqual(exchanges, ["expired", "email-code"]);
@@ -128,12 +158,11 @@ try {
   await p.waitForURL("https://test.supabase.co/auth/v1/authorize**");
   const params = new URL(p.url()).searchParams;
   assert.equal(params.get("provider"), "google");
-  assert.equal(params.get("redirect_to"), base);
   await p.setViewportSize({ width: 1280, height: 800 });
   assert.equal(params.get("code_challenge_method").toLowerCase(), "s256");
   googleChallenge = params.get("code_challenge");
   assert.notEqual(googleChallenge, emailRequest.code_challenge);
-  await p.goto(base + "?code=google-code");
+  await p.goto(callbackUrl(params.get("redirect_to"), "google-code"));
   await p.getByText("Add subscription", { exact: true }).waitFor();
   assert.equal(await p.locator("html").getAttribute("data-theme"), "dark");
   assert.equal(p.url(), base);

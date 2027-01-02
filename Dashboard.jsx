@@ -23,8 +23,8 @@ import {
   SettingsDialog,
   SubscriptionEditor,
 } from "./Dialogs";
-import { Brand, formatMoney, ThemeToggle } from "./ui";
-import { iso, next, monthly, sample } from "./billing";
+import { Brand, ThemeToggle } from "./ui";
+import { formatMoney, iso, next, monthly, sample } from "./billing";
 import "./views.css";
 
 const key = "subly.v1";

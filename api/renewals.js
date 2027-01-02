@@ -1,6 +1,6 @@
 import nodemailer from "nodemailer";
 import { createClient } from "@supabase/supabase-js";
-import { next, addDays, cycles, date, iso } from "../billing.js";
+import { formatMoney, next, addDays, cycles, date, iso } from "../billing.js";
 
 export function manilaDay(now) {
   return new Intl.DateTimeFormat("sv-SE", {
@@ -12,10 +12,7 @@ export function manilaDay(now) {
 }
 export function digest(account, today) {
   const due = addDays(today, 3);
-  const formatter = new Intl.NumberFormat("en-PH", {
-    style: "currency",
-    currency: account.currency,
-  });
+  const money = formatMoney(account.currency);
   const lines = account.items
     .filter(
       (s) =>
@@ -31,9 +28,7 @@ export function digest(account, today) {
     )
     .map(
       (s) =>
-        s.name.replace(/[\r\n]+/g, " ").slice(0, 70) +
-        " — " +
-        formatter.format(s.cents / 100),
+        s.name.replace(/[\r\n]+/g, " ").slice(0, 70) + " — " + money(s.cents),
     );
   if (!lines.length) return null;
   return {

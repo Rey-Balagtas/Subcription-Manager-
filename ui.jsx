@@ -147,16 +147,6 @@ const weekday = new Intl.DateTimeFormat("en-US", {
 });
 export const shortDate = (day) => monthDay.format(date(day));
 export const fullDate = (day) => shortDate(day) + ", " + day.slice(0, 4);
-export function formatMoney(currency) {
-  const formatter = new Intl.NumberFormat("en-PH", {
-    style: "currency",
-    currency,
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
-  return (cents) => formatter.format(cents / 100);
-}
-
 export function RenewalRow({ item, today, money, open, inCalendar = false }) {
   const diff = days(today, item.due);
   const when =

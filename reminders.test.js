@@ -29,6 +29,24 @@ test("catch up once, then alert again for next cycle", () => {
     notify([plan], day, store, (s) => sent.push(s.due));
   assert.deepEqual(sent, ["2028-02-29", "2028-03-31"]);
 });
+test("switching accounts keeps each reminder history separate", () => {
+  const history = new Map();
+  const store = {
+    getItem: (key) => history.get(key),
+    setItem: (key, value) => history.set(key, value),
+  };
+  const sent = [];
+  for (const account of ["a", "b", "a", "b"]) {
+    notify(
+      [{ ...plan, id: account }],
+      "2028-02-27",
+      store,
+      () => sent.push(account),
+      account,
+    );
+  }
+  assert.deepEqual(sent, ["a", "b"]);
+});
 test("calendar preserves month ends and has one alarm per event", () => {
   const file = calendar(
     [plan, { ...plan, name: "paused", paused: true }],

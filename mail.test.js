@@ -29,6 +29,14 @@ test("Manila date and three-day digest across month ends", () => {
   assert.equal(digest(a, "2027-02-26"), null);
 });
 
+test("email preserves fractional amounts for zero-decimal currencies", () => {
+  const result = digest(
+    { ...a, currency: "JPY", items: [{ ...item, cents: 1050 }] },
+    "2027-02-25",
+  );
+  assert.ok(result.text.includes("10.50"));
+});
+
 test("failed Gmail submissions release the claim and concurrent runs send only once", async () => {
   const log = new Set();
   let calls = 0;

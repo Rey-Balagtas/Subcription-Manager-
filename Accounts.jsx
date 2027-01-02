@@ -2,14 +2,21 @@ import { backup } from "./backup.js";
 import React, { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, Mail, MailCheck } from "lucide-react";
 import { createClient } from "@supabase/supabase-js";
-import { iso, sample } from "./billing.js";
+import { formatMoney, iso, sample } from "./billing.js";
 import Landscape from "./Landscape";
-import { Brand, formatMoney, RenewalRow, ThemeToggle } from "./ui";
+import { Brand, RenewalRow, ThemeToggle } from "./ui";
 
 const url = import.meta.env.VITE_SUPABASE_URL;
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 const client =
-  url && key ? createClient(url, key, { auth: { flowType: "pkce" } }) : null;
+  url && key
+    ? createClient(url, key, {
+        auth: {
+          flowType: "pkce",
+          experimental: { appendPkceFlowIdToRedirects: true },
+        },
+      })
+    : null;
 export async function persist(user, data) {
   const row = {
     user_id: user.id,

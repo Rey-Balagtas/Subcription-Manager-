@@ -70,13 +70,13 @@ For a new project, apply the SQL files in [supabase/migrations](supabase/migrati
 
 ### 2. Deploy to Vercel
 
-Import the repository using the Vite preset. Set both `VITE_` variables from [.env.example](.env.example) in production and deploy. In Supabase Auth → URL Configuration, set the Site URL to your deployed HTTPS URL and allow that exact URL ending in `/` as a redirect.
+Import the repository using the Vite preset. Set both `VITE_` variables from [.env.example](.env.example) in production and deploy. In Supabase Auth → URL Configuration, set the Site URL to your deployed HTTPS URL and use that same origin for sign-in. For any additional origin, allow the callback including its flow ID, for example `https://staging.example.com/?sb_flow_id=*`.
 
 The security headers in `vercel.json` apply to every route. If you use another Supabase project, replace the exact HTTPS origin in `connect-src` with your `VITE_SUPABASE_URL`. If you change the inline theme script in `index.html`, update the script hash in the policy and run `npm test`.
 
 ### 3. Configure sign-in
 
-Google and email sign-in use PKCE. Keep the email template linked to Supabase?s confirmation URL so verification redirects back to Subly with a one-time code. Older links issued before the switch require a fresh sign-in.
+Google and email sign-in use PKCE. Preserve the `sb_flow_id` query parameter through redirects so each link uses its own verifier, even after a failed resend. Keep the email template linked to the Supabase confirmation URL so verification redirects back to Subly with a one-time code. Older links issued before the switch require a fresh sign-in.
 
 For **Google**, create a Web application client in [Google Auth Platform](https://console.cloud.google.com/auth/clients). These two URLs serve different purposes.
 

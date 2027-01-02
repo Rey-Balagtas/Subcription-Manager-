@@ -13,8 +13,8 @@ export function reminders(items, today) {
 export function timing(n) {
   return ["today", "tomorrow", "in 2 days", "in 3 days"][n];
 }
-export function notify(items, today, storage, send) {
-  const key = "subly.sent";
+export function notify(items, today, storage, send, account) {
+  const key = account ? "subly.sent." + account : "subly.sent";
   const sent = new Set(JSON.parse(storage.getItem(key) || "[]"));
   const pending = reminders(items, today);
   const current = pending.filter((s) => sent.has(s.tag)).map((s) => s.tag);

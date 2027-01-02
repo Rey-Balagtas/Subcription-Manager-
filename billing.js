@@ -47,6 +47,16 @@ export function next({ start, cycle }, today) {
   }
   return due(offset) < today ? due(offset + step) : due(offset);
 }
+export function formatMoney(currency) {
+  const formatter = new Intl.NumberFormat("en-PH", {
+    style: "currency",
+    currency,
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+  return (cents) => formatter.format(cents / 100);
+}
+
 export function monthly(s) {
   return s.paused
     ? 0

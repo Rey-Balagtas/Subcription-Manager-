@@ -23,14 +23,20 @@ export function RenewalNotice({ data, today, open, account }) {
           ? data
           : JSON.parse(localStorage.getItem("subly.v1"));
         if (!saved) return;
-        notify(saved.items, iso(new Date()), localStorage, (s) => {
-          const alert = new Notification(
-            "Subly · " + s.name + " renews " + timing(s.remaining),
-            { body: "Renewal date: " + s.due, tag: s.tag },
-          );
-          alert.onclick = () => window.focus();
-          alert.onerror = () => error(true);
-        });
+        notify(
+          saved.items,
+          iso(new Date()),
+          localStorage,
+          (s) => {
+            const alert = new Notification(
+              "Subly · " + s.name + " renews " + timing(s.remaining),
+              { body: "Renewal date: " + s.due, tag: s.tag },
+            );
+            alert.onclick = () => window.focus();
+            alert.onerror = () => error(true);
+          },
+          account,
+        );
       } catch {
         error(true);
       }
