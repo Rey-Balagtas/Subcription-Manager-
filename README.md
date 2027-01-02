@@ -6,7 +6,7 @@ Subly tracks recurring expenses on your phone or desktop. See what renews next, 
 
 ## Start tracking
 
-1. Open [Subly](https://subcription-manager-orpin.vercel.app/) and choose **Continue with Google** or request an email sign-in link. Open the link on the device you want to use.
+1. Open [Subly](https://subcription-manager-orpin.vercel.app/) and choose **Continue with Google** or request an email sign-in link. Open the latest link in the same browser profile on the same device that requested it. If you use a private window, keep it open until sign-in finishes.
 2. Use **My data** for your subscriptions or choose **Sample data** to explore. Adding a subscription while viewing samples saves it to **My data**. Editing a sample leaves your own list untouched.
 3. Select **Add subscription** or pick a service from the starter list. Enter the price, billing cycle, and a past or upcoming billing date. Check the next renewal and monthly estimate before saving.
 4. Open **Settings** to choose your currency, set up reminders, or download a backup.
@@ -75,6 +75,8 @@ Import the repository using the Vite preset. Set both `VITE_` variables from [.e
 The security headers in `vercel.json` apply to every route. If you use another Supabase project, replace the exact HTTPS origin in `connect-src` with your `VITE_SUPABASE_URL`. If you change the inline theme script in `index.html`, update the script hash in the policy and run `npm test`.
 
 ### 3. Configure sign-in
+
+Google and email sign-in use PKCE. Keep the email template linked to Supabase?s confirmation URL so verification redirects back to Subly with a one-time code. Older links issued before the switch require a fresh sign-in.
 
 For **Google**, create a Web application client in [Google Auth Platform](https://console.cloud.google.com/auth/clients). These two URLs serve different purposes.
 

@@ -1,5 +1,6 @@
 import { createServer } from "vite";
 import { chromium } from "playwright";
+import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 const server = await createServer({
   envDir: false,
@@ -20,6 +21,9 @@ try {
   p.on("pageerror", (error) => errors.push(error.message));
   p.setDefaultTimeout(5000);
   let row;
+  let emailRequest;
+  let googleChallenge;
+  const exchanges = [];
   let google = false;
   const user = {
     id: crypto.randomUUID(),
@@ -36,7 +40,38 @@ try {
     if (url.pathname === "/auth/v1/user") return route.fulfill({ json: user });
     if (url.pathname === "/auth/v1/logout")
       return route.fulfill({ status: 204 });
-    if (url.pathname === "/auth/v1/otp") return route.fulfill({ json: {} });
+    if (url.pathname === "/auth/v1/otp") {
+      emailRequest = req.postDataJSON();
+      return route.fulfill({ json: {} });
+    }
+    if (url.pathname === "/auth/v1/token") {
+      const { auth_code, code_verifier } = req.postDataJSON();
+      const expected =
+        auth_code === "google-code"
+          ? googleChallenge
+          : emailRequest.code_challenge;
+      exchanges.push(auth_code);
+      if (
+        url.searchParams.get("grant_type") !== "pkce" ||
+        !code_verifier ||
+        createHash("sha256").update(code_verifier).digest("base64url") !==
+          expected ||
+        auth_code === "expired"
+      )
+        return route.fulfill({
+          status: 400,
+          json: { message: "Invalid code" },
+        });
+      return route.fulfill({
+        json: {
+          access_token: "test-token",
+          refresh_token: "test-refresh",
+          expires_in: 3600,
+          token_type: "bearer",
+          user,
+        },
+      });
+    }
     if (url.pathname !== "/rest/v1/trackers") return route.abort();
     if (req.method() === "GET")
       return route.fulfill({ json: row ? [row] : [] });
@@ -49,14 +84,36 @@ try {
     return route.fulfill({ json: [{ revision: row.revision }] });
   });
   const base = server.resolvedUrls.local[0];
-  await p.goto(base);
+  for (const callback of [
+    "?code=missing-verifier",
+    "#access_token=test-token&refresh_token=test-refresh&expires_in=3600&token_type=bearer",
+  ]) {
+    await p.goto("about:blank");
+    await p.goto(base + callback);
+    await p.getByRole("alert").filter({ hasText: "Sign-in failed" }).waitFor();
+    assert.equal(p.url(), base);
+    assert.deepEqual(exchanges, []);
+  }
+  await p.reload();
   await p.emulateMedia({ colorScheme: "light" });
   await p.getByRole("button", { name: "Dark mode" }).click();
   assert.equal(await p.locator("html").getAttribute("data-theme"), "dark");
   await p.getByLabel("Email address").fill(user.email);
   await p.getByText("Email me a sign-in link").click();
   await p.getByText(/Check your inbox/).waitFor();
-  await p.getByText("Back to sign in").click();
+  assert.equal(emailRequest.code_challenge_method.toLowerCase(), "s256");
+  await p.goto(base + "?code=expired");
+  await p.getByRole("alert").filter({ hasText: "Sign-in failed" }).waitFor();
+  assert.equal(p.url(), base);
+  await p.getByLabel("Email address").fill(user.email);
+  await p.getByText("Email me a sign-in link").click();
+  await p.getByText(/Check your inbox/).waitFor();
+  await p.goto(base + "?code=email-code");
+  await p.getByText("Add subscription", { exact: true }).waitFor();
+  assert.equal(p.url(), base);
+  assert.deepEqual(exchanges, ["expired", "email-code"]);
+  await p.getByLabel("Settings", { exact: true }).click();
+  await p.getByText("Sign out").click();
   await p.getByLabel("Email address").waitFor();
   const button = p.getByRole("button", { name: "Continue with Google" });
   assert.equal(await button.count(), 0);
@@ -73,13 +130,14 @@ try {
   assert.equal(params.get("provider"), "google");
   assert.equal(params.get("redirect_to"), base);
   await p.setViewportSize({ width: 1280, height: 800 });
-  await p.goto(
-    base +
-      "#access_token=test-token&refresh_token=test-refresh&expires_in=3600&token_type=bearer",
-  );
+  assert.equal(params.get("code_challenge_method").toLowerCase(), "s256");
+  googleChallenge = params.get("code_challenge");
+  assert.notEqual(googleChallenge, emailRequest.code_challenge);
+  await p.goto(base + "?code=google-code");
   await p.getByText("Add subscription", { exact: true }).waitFor();
   assert.equal(await p.locator("html").getAttribute("data-theme"), "dark");
-  assert.equal(new URL(p.url()).hash, "");
+  assert.equal(p.url(), base);
+  assert.deepEqual(exchanges, ["expired", "email-code", "google-code"]);
   await p.reload();
   await p.getByText("Add subscription", { exact: true }).click();
   await p.locator("[name=name]").fill("Private plan");

@@ -8,7 +8,8 @@ import { Brand, formatMoney, RenewalRow, ThemeToggle } from "./ui";
 
 const url = import.meta.env.VITE_SUPABASE_URL;
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
-const client = url && key ? createClient(url, key) : null;
+const client =
+  url && key ? createClient(url, key, { auth: { flowType: "pkce" } }) : null;
 export async function persist(user, data) {
   const row = {
     user_id: user.id,
@@ -62,7 +63,39 @@ function hasLocalData() {
     return false;
   }
 }
-function Login() {
+function clearFailedCallback() {
+  // Supabase removes the code after a successful exchange. A leftover code
+  // also covers links opened in a browser without the original verifier.
+  const current = new URL(location.href);
+  const fragment = new URLSearchParams(current.hash.slice(1));
+  const fields = [
+    "code",
+    "error",
+    "error_code",
+    "error_description",
+    "access_token",
+    "refresh_token",
+  ];
+  if (
+    !fields.some(
+      (field) => current.searchParams.has(field) || fragment.has(field),
+    )
+  )
+    return false;
+  for (const field of [
+    ...fields,
+    "sb_flow_id",
+    "expires_in",
+    "expires_at",
+    "token_type",
+  ])
+    current.searchParams.delete(field);
+  current.hash = "";
+  history.replaceState(history.state, "", current);
+  return true;
+}
+
+function Login({ callbackFailed }) {
   function localBackup() {
     try {
       const data = JSON.parse(localStorage.getItem("subly.v1"));
@@ -72,7 +105,11 @@ function Login() {
       set("Could not read local data.");
     }
   }
-  const [status, set] = useState(""),
+  const [status, set] = useState(
+      callbackFailed
+        ? "Sign-in failed. Try Google again or request a new link and open it in this browser on this device."
+        : "",
+    ),
     [sent, setSent] = useState(""),
     [busy, wait] = useState(""),
     [google, setGoogle] = useState(false);
@@ -140,8 +177,8 @@ function Login() {
             <MailCheck />
             <h1>Check your inbox</h1>
             <p>
-              We sent a sign-in link to <b>{sent}</b>. Open it on this device to
-              continue.
+              We sent a sign-in link to <b>{sent}</b>. Open the latest link in
+              this same browser on this device.
             </p>
             <button className="outline" onClick={() => setSent("")}>
               <ArrowLeft />
@@ -282,13 +319,18 @@ function Tracker({ App, user }) {
 }
 export function Accounts({ App }) {
   const [user, set] = useState();
+  const [callbackFailed, setCallbackFailed] = useState(false);
   useEffect(() => {
     if (!client) return;
     const {
       data: { subscription },
-    } = client.auth.onAuthStateChange((event, session) =>
-      set(session?.user ?? null),
-    );
+    } = client.auth.onAuthStateChange((event, session) => {
+      if (event === "INITIAL_SESSION") {
+        const failed = clearFailedCallback();
+        setCallbackFailed(failed && !session);
+      } else if (session) setCallbackFailed(false);
+      set(session?.user ?? null);
+    });
     return () => subscription.unsubscribe();
   }, []);
   if (!client)
@@ -300,6 +342,12 @@ export function Accounts({ App }) {
         Account setup is incomplete. Contact the site owner.
       </main>
     );
+  if (!window.crypto?.subtle || typeof TextEncoder === "undefined")
+    return (
+      <main className="account-status" role="alert">
+        Secure sign-in requires HTTPS and a browser with Web Crypto support.
+      </main>
+    );
   if (user === undefined)
     return (
       <main className="account-status">
@@ -307,5 +355,9 @@ export function Accounts({ App }) {
         <p role="status">Checking sign-in…</p>
       </main>
     );
-  return user ? <Tracker key={user.id} user={user} App={App} /> : <Login />;
+  return user ? (
+    <Tracker key={user.id} user={user} App={App} />
+  ) : (
+    <Login callbackFailed={callbackFailed} />
+  );
 }
